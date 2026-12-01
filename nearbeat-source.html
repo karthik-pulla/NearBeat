@@ -1,0 +1,752 @@
+<title>NearBeat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap">
+<style>
+/* Layout: header with role switch, side rail on desktop, bottom tabs on phones. One light "Moss" look by choice. */
+:root{
+  --paper:#F3EFE2; --card:#FBF9F0; --ink:#26361F; --soft:#59654F;
+  --moss:#4F6B3F; --moss-deep:#3C5430; --moss-ink:#F6F2E4;
+  --sage:#DDE5C8; --clay:#F2D9C4; --terra:#A6522C; --terra-deep:#8B4221; --terra-ink:#FFF8F0;
+  --line:rgba(38,54,31,.13); --warn-bg:#F7E3AE; --warn-ink:#5C4300; --crit:#A3261B; --crit-bg:#F7D5CC; --crit-ink:#6E150D;
+  --chart-a:#4F7F1F; --chart-b:#8E4E9E;
+  --display:'Fraunces',Georgia,serif; --body:'Figtree',system-ui,-apple-system,sans-serif;
+  --leaf:28px 14px 28px 14px; --leaf-alt:14px 28px 14px 28px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--paper)}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(25px,4vw,34px)} h2{font-size:19px} h3{font-size:16px}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.backdrop{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.backdrop i{position:absolute;display:block}
+.backdrop i:nth-child(1){width:46vw;height:40vw;right:-16vw;top:-12vw;background:var(--sage);opacity:.55;border-radius:58% 42% 36% 64%/52% 38% 62% 48%}
+.backdrop i:nth-child(2){width:38vw;height:30vw;left:-14vw;bottom:-10vw;background:var(--clay);opacity:.5;border-radius:42% 58% 63% 37%/45% 60% 40% 55%}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--paper);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;max-width:1240px;margin:0 auto;padding-block:11px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:9px;font:600 21px var(--display);margin-right:auto}
+.brand svg{width:36px;height:36px}
+.roles{display:flex;background:var(--sage);border-radius:999px;padding:4px;gap:2px}
+.roles button{position:relative;border:0;background:transparent;border-radius:999px;padding:6px 18px;font-weight:500}
+.roles button[aria-pressed="true"]{background:var(--moss);color:var(--moss-ink)}
+.dot{position:absolute;top:2px;right:5px;width:10px;height:10px;border-radius:50%;background:var(--crit);border:2px solid var(--card)}
+.iconbtn{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-weight:500}
+.avatar{width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;border-radius:52% 48% 45% 55%/50% 55% 45% 50%;background:var(--clay);color:var(--terra-deep);font-weight:600;font-size:13px}
+.menu{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(100% + 6px);width:min(300px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:var(--leaf);box-shadow:0 14px 36px rgba(38,54,31,.2);padding:16px;display:grid;gap:10px}
+.menu p{font-size:13px;color:var(--soft)}
+
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:208px minmax(0,1fr);gap:28px;max-width:1240px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 88px);align-self:start;display:grid;gap:5px}
+.side button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;border-radius:999px;padding:10px 15px;text-align:left;font-weight:500}
+.side button:hover{background:rgba(79,107,63,.1)}
+.side button[aria-current="page"]{background:var(--moss);color:var(--moss-ink)}
+.note{font-size:12.5px;color:var(--soft)}
+.side .note{padding:16px 15px 0}
+.tabs{display:none}
+main{display:grid;gap:18px;align-content:start;min-width:0}
+main:focus{outline:none}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--leaf);padding:20px;min-width:0}
+.card.alt{border-radius:var(--leaf-alt)}
+.card.sage{background:var(--sage);border-color:transparent}
+.card.clay{background:var(--clay);border-color:transparent}
+.stack{display:grid;gap:14px;align-content:start;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.head p{color:var(--soft)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--moss);background:transparent;color:var(--moss-deep);border-radius:999px;padding:9px 18px;font-weight:600}
+.btn:hover{background:rgba(79,107,63,.1)}
+.btn.fill{background:var(--moss);color:var(--moss-ink)}
+.btn.fill:hover{background:var(--moss-deep)}
+.btn.terra{background:var(--terra);border-color:var(--terra);color:var(--terra-ink)}
+.btn.terra:hover{background:var(--terra-deep)}
+.btn.small{padding:6px 13px;font-size:13.5px}
+.btn.wide{width:100%;padding-block:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;padding:0;color:var(--terra-deep);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:600;background:var(--sage);color:var(--moss-deep);white-space:nowrap}
+.chip svg.i{width:14px;height:14px;stroke-width:2.2}
+.chip.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.chip.crit{background:var(--crit-bg);color:var(--crit-ink)}
+.chip.new{background:var(--clay);color:var(--terra-deep)}
+
+.alert{background:var(--crit-bg);color:var(--crit-ink);border:2px solid var(--crit);border-radius:var(--leaf);padding:16px 20px;display:flex;gap:14px;align-items:flex-start}
+.alert>svg.i{width:28px;height:28px;margin-top:2px}
+.alert .btn{border-color:var(--crit);color:var(--crit-ink)}
+.alert .btn.fill{background:var(--crit);color:#fff}
+
+/* vitals */
+.vitals{display:grid;gap:14px}
+.heart{position:relative;display:grid;place-items:center;padding:14px 0 4px}
+.pebble{position:relative;width:min(270px,76vw);aspect-ratio:1/.95;display:grid;place-content:center;justify-items:center;text-align:center;background:var(--moss);color:var(--moss-ink);border-radius:58% 42% 55% 45%/48% 56% 44% 52%;animation:morph 11s ease-in-out infinite alternate}
+.pebble::before{content:"";position:absolute;inset:-12px;border:2px solid var(--moss);border-radius:inherit;opacity:0;animation:beat var(--beat,.83s) ease-out infinite}
+.pebble .big{font:500 clamp(66px,17vw,88px)/1 var(--display);font-variant-numeric:tabular-nums}
+.pebble.idle{background:transparent;color:var(--ink);border:2px dashed var(--moss);padding:24px;gap:8px}
+.pebble.idle::before{display:none}
+.pebble.idle svg.i{width:42px;height:42px}
+.pebble.searching{animation-duration:1.4s;background:var(--sage);border-style:solid}
+.beating svg.i{animation:thump var(--beat,.83s) ease-in-out infinite;width:28px;height:28px}
+@keyframes morph{50%{border-radius:44% 56% 42% 58%/56% 44% 56% 44%}100%{border-radius:52% 48% 62% 38%/44% 50% 50% 56%}}
+@keyframes beat{0%{transform:scale(.95);opacity:.55}100%{transform:scale(1.07);opacity:0}}
+@keyframes thump{15%{transform:scale(1.22)}35%{transform:scale(1)}}
+.stones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stone{background:var(--sage);border-radius:var(--leaf);padding:13px 16px}
+.stone:nth-child(2),.stone:nth-child(3){background:var(--clay);border-radius:var(--leaf-alt)}
+.stone.low{background:var(--crit-bg);color:var(--crit-ink);outline:2px solid var(--crit)}
+.stone .label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500}
+.stone .val{font:500 30px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.stone .val small{font:500 13px var(--body);margin-left:4px}
+.stone .st{font-size:12px}
+
+/* check-in */
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{float:left;width:100%;font:500 19px var(--display);margin-bottom:12px;padding:0}
+legend+*{clear:both}
+.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
+.scale button{aspect-ratio:1;max-width:100%;border:1.5px solid var(--line);background:var(--paper);border-radius:55% 45% 50% 50%/48% 55% 45% 52%;font:500 17px var(--display)}
+.scale button:nth-child(even){border-radius:45% 55% 48% 52%/55% 46% 54% 45%}
+.scale button:hover{border-color:var(--moss)}
+.scale button[aria-pressed="true"]{background:var(--moss);border-color:var(--moss);color:var(--moss-ink);transform:scale(1.08)}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft);margin-top:7px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pick{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 15px}
+.pick[aria-pressed="true"]{background:var(--clay);border-color:var(--terra);color:var(--terra-deep);font-weight:600}
+textarea,input[type=text],select{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 13px}
+textarea{resize:vertical;min-height:76px}
+label.field{display:grid;gap:5px;font-weight:500;font-size:14px}
+label.tick{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;background:var(--paper);border-radius:16px}
+label.tick input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--moss);flex:none}
+.error{color:var(--crit);font-weight:500;font-size:14px}
+
+/* charts */
+.chart{position:relative;width:100%;touch-action:pan-y}
+.chart svg{display:block;overflow:visible}
+.chart text{font:400 11.5px var(--body);fill:var(--soft)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--moss-ink);border-radius:12px;padding:7px 11px;font-size:12.5px;line-height:1.45;white-space:nowrap;z-index:5}
+.tip b{font-weight:600}
+.key{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:8px 0}
+.seg{display:flex;background:var(--sage);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 14px;font-size:13.5px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--card)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+
+/* lists and chat */
+.person{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--leaf);padding:15px 18px;flex-wrap:wrap}
+.person:hover{border-color:var(--moss)}
+.person.urgent{border:2px solid var(--crit)}
+.person .who{flex:1 1 180px;min-width:0}
+.person .who strong{display:block;font:500 17px var(--display)}
+.mini{display:flex;gap:18px;font-size:12.5px;color:var(--soft)}
+.mini b{display:block;font:500 19px var(--display);color:var(--ink)}
+.report{background:var(--paper);border-radius:var(--leaf-alt);padding:14px 16px;display:grid;gap:9px}
+.pills{display:flex;flex-wrap:wrap;gap:7px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px}
+.pill.low{background:var(--crit-bg);color:var(--crit-ink);border-color:var(--crit)}
+.thread{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 15px;border-radius:20px 20px 20px 6px;background:var(--sage);align-self:flex-start;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--moss);color:var(--moss-ink);border-radius:20px 20px 6px 20px}
+.msg small{display:block;font-size:11.5px;opacity:.85;margin-top:2px}
+.composer{display:flex;gap:9px;margin-top:14px}
+.composer input{flex:1;min-width:0;border-radius:999px}
+.choice{display:grid;gap:8px;justify-items:start;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:var(--leaf);padding:20px}
+.choice:nth-child(2){border-radius:var(--leaf-alt)}
+.choice svg.i{width:32px;height:32px;color:var(--terra)}
+.choice strong{font:500 19px var(--display)}
+.choice[aria-pressed="true"]{border-color:var(--moss);background:var(--sage)}
+dl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:9px 20px;margin:0}
+dt{color:var(--soft)} dd{margin:0;font-weight:500;text-align:right}
+.meter{height:12px;border-radius:999px;background:var(--sage);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--moss);border-radius:999px}
+
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(30,42,24,.45);display:flex;align-items:center;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+.sheet{width:min(460px,100%);max-height:100%;overflow:auto;background:var(--card);border-radius:34px 18px 34px 18px;padding:24px;display:grid;gap:14px}
+.done{width:84px;height:80px;margin:0 auto;display:grid;place-items:center;background:var(--moss);color:var(--moss-ink);border-radius:58% 42% 55% 45%/48% 56% 44% 52%;animation:pop .45s ease-out}
+.done svg.i{width:40px;height:40px;stroke-width:2.4}
+@keyframes pop{from{transform:scale(.4)}70%{transform:scale(1.08)}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:60;background:var(--ink);color:var(--moss-ink);border-radius:999px;padding:10px 20px;font-weight:500;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+
+@media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .shell{grid-template-columns:minmax(0,1fr);padding-block:16px calc(96px + env(safe-area-inset-bottom,0px))}
+  .side{display:none}
+  .tabs{display:flex;position:fixed;inset:auto 0 0 0;z-index:35;background:var(--card);border-top:1px solid var(--line);padding-block:6px calc(6px + env(safe-area-inset-bottom,0px));padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
+  .tabs button{flex:1;min-width:0;display:grid;justify-items:center;gap:1px;border:0;background:none;font-size:11.5px;font-weight:500;color:var(--soft);padding:2px 0}
+  .tabs button span{display:grid;place-items:center;width:46px;height:28px;border-radius:999px}
+  .tabs button[aria-current="page"]{color:var(--ink)}
+  .tabs button[aria-current="page"] span{background:var(--moss);color:var(--moss-ink)}
+  .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}
+  .top-in{flex-wrap:wrap;row-gap:9px;column-gap:9px}
+  .roles{order:5;width:100%}
+  .roles button{flex:1}
+  .demo-label{display:none}
+  .card{padding:17px}
+  .scale{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .scale button{aspect-ratio:1.25}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+
+<div class="backdrop" aria-hidden="true"><i></i><i></i></div>
+<header class="top" id="top"></header>
+<div class="shell">
+  <nav class="side" id="side" aria-label="Sections"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<div id="layer"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ICONS = {
+  home:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v10h12V10"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  journal:'<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18"/><path d="m10 12 2 2 3.5-4"/>',
+  chart:'<path d="M3 20h18"/><path d="M4 15c3 0 3-6 6-6s3 4 5 4 2.500-8 5-8"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.500 7.200L4 20l1.200-4.500A8 8 0 1 1 21 12z"/>',
+  leaf:'<path d="M5 19C4 9 10 4 20 4c0 10-5 16-15 15z"/><path d="M5 19c3-5 6-8 10-10"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4-6.500 8-6.500s7 2 8 6.500"/>',
+  users:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.8-4 3.300-5.800 6.500-5.800s5.700 1.800 6.500 5.800"/><path d="M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.700c2 .8 3.200 2.500 3.600 5.300"/>',
+  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/>',
+  watch:'<rect x="6" y="6" width="12" height="12" rx="5"/><path d="M8.500 6.500 9.500 2h5l1 4.500M8.500 17.500l1 4.500h5l1-4.500"/><path d="M12 9.500V12l1.800 1.200"/>',
+  heart:'<path d="M12 20s-8-4.700-8-10.600A4.400 4.400 0 0 1 12 7a4.400 4.400 0 0 1 8 2.400C20 15.300 12 20 12 20z"/>',
+  drop:'<path d="M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3z"/>',
+  temp:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4.500 4.500 0 1 1-4 0z"/><path d="M12 10v8"/>',
+  wind:'<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h6"/>',
+  moon:'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>',
+  send:'<path d="M21 3 10 14"/><path d="M21 3 14.500 21l-4.500-7-7-4.500z"/>',
+  alert:'<path d="M12 3.500 22 20H2z"/><path d="M12 10v4.500M12 17.500v.1"/>',
+  flask:'<path d="M9 3h6M10 3v6l-5.500 9.500A1.700 1.700 0 0 0 6 21h12a1.700 1.700 0 0 0 1.500-2.500L14 9V3"/><path d="M7.500 15h9"/>',
+  back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  pin:'<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
+  up:'<path d="m6 14 6-6 6 6"/>'
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#4F6B3F" d="M22 2c10 1 17 8 16 18-1 11-9 19-20 18C8 37 1 30 2 20 3 9 12 1 22 2z"/><path fill="none" stroke="#F6F2E4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M8 21h7l3-8 5 15 3-7h6"/></svg>';
+
+/* ---------- sample data ---------- */
+const N = 14;
+const dayDate = i => { const d = new Date(); d.setDate(d.getDate() - (N - 1 - i)); return d; };
+const dayLabel = i => dayDate(i).toLocaleDateString('en-US', {month:'short', day:'numeric'});
+const clock = t => new Date(t).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+const todayKey = new Date().toDateString();
+
+const VITALS = {
+  hr:   {name:'Heart rate',   unit:'bpm',      icon:'heart', lo:60, hi:100, min:50, max:120, ticks:[60,80,100,120], dp:0},
+  spo2: {name:'Blood oxygen', unit:'%',        icon:'drop',  lo:95, hi:100, min:82, max:100, ticks:[85,90,95,100], dp:0},
+  temp: {name:'Temperature',  unit:'°F',  icon:'temp',  lo:97, hi:99,  min:96, max:101, ticks:[96,98,100], dp:1},
+  resp: {name:'Breathing',    unit:'per min',  icon:'wind',  lo:12, hi:20,  min:8,  max:28,  ticks:[10,15,20,25], dp:0},
+  sleep:{name:'Sleep',        unit:'hours',    icon:'moon',  lo:7,  hi:9,   min:3,  max:10,  ticks:[4,6,8,10], dp:1}
+};
+const fmt = (k, v) => v.toFixed(VITALS[k].dp);
+const withUnit = (k, v) => fmt(k, v) + (k === 'spo2' || k === 'temp' ? '' : ' ') + VITALS[k].unit;
+const outOf = (k, v) => v < VITALS[k].lo ? 'Below usual' : v > VITALS[k].hi ? 'Above usual' : 'In usual range';
+
+const PEOPLE = {
+  sam:{name:'Sam Rivera', initials:'SR', age:54, weight:'178 lb', height:'5 ft 9 in', conditions:'Mild asthma, high blood pressure',
+    meds:['Lisinopril 10 mg, each morning','Albuterol inhaler, as needed'],
+    hist:{hr:[79,81,78,77,76,78,75,74,76,73,74,72,73], spo2:[96,97,96,97,97,96,97,98,97,98,97,98,98], temp:[98.6,98.4,98.7,98.5,98.3,98.4,98.6,98.2,98.4,98.5,98.3,98.4,98.5], resp:[18,17,18,17,16,17,16,16,15,16,15,15,15], sleep:[5.8,6.1,5.5,6.4,6.8,6.2,7.0,6.9,7.3,6.7,7.5,7.1,7.4]},
+    feel:[5,5,6,5,6,6,7,6,7,7,8,7,7], med:[4,5,5,6,6,6,7,7,7,8,7,8,8],
+    dx:[['Mild asthma','2019'],['High blood pressure','2023']]},
+  priya:{name:'Priya Nair', initials:'PN', age:41, conditions:'Migraine, high blood pressure',
+    hist:{hr:[72,74,73,76,78,77,80,82,81,84,85,83,86,87], spo2:[98,98,97,98,97,98,97,97,98,97,97,98,97,97], temp:[98.2,98.4,98.3,98.5,98.4,98.6,98.5,98.4,98.7,98.6,98.5,98.6,98.7,98.6], resp:[14,14,15,15,15,16,15,16,16,16,17,16,17,17], sleep:[7.6,7.2,7.0,6.8,6.9,6.3,6.1,5.8,5.9,5.4,5.2,5.6,5.0,5.1]},
+    feel:[8,8,7,7,7,6,6,5,5,5,4,4,4,4], med:[8,7,7,7,6,6,5,5,4,4,4,3,3,4], dx:[['Migraine','2017'],['High blood pressure','2024']]},
+  marcus:{name:'Marcus Bell', initials:'MB', age:67, conditions:'Irregular heart rhythm',
+    hist:{hr:[68,71,69,70,72,69,68,70,71,69,70,68,69,70], spo2:[96,96,97,96,95,96,96,97,96,96,95,96,96,96], temp:[97.9,98.1,98.0,98.2,98.1,98.0,97.9,98.1,98.0,98.2,98.1,98.0,98.1,98.0], resp:[15,16,15,15,16,15,16,15,15,16,15,15,16,15], sleep:[6.9,7.2,7.0,6.8,7.1,7.4,7.0,6.9,7.2,7.1,7.0,7.3,7.1,7.2]},
+    feel:[7,7,8,7,7,8,8,7,8,8,7,8,8,8], med:[8,8,8,7,8,8,9,8,8,9,8,8,9,8], dx:[['Atrial fibrillation','2021']]},
+  jordan:{name:'Jordan Lee', initials:'JL', age:29, conditions:'Asthma',
+    hist:{hr:[64,66,63,65,67,64,62,65,64,66,63,65,64,63], spo2:[98,99,98,98,97,98,99,98,98,99,98,98,99,98], temp:[98.3,98.5,98.4,98.2,98.4,98.5,98.3,98.4,98.6,98.4,98.3,98.5,98.4,98.4], resp:[13,14,13,14,14,13,13,14,13,13,14,13,13,14], sleep:[7.8,8.1,7.5,7.9,8.0,8.3,7.7,7.9,8.1,7.8,8.0,7.6,7.9,8.0]},
+    feel:[8,9,8,8,7,8,9,9,8,9,9,8,9,9], med:[8,8,9,8,8,9,9,9,8,9,9,9,9,9], dx:[['Asthma','2008']]}
+};
+const NORMAL = {hr:72, spo2:98, temp:98.4, resp:15, sleep:7.4};
+
+/* ---------- state ---------- */
+const KEY = 'nearbeat-demo-v1';
+const fresh = () => ({day:todayKey, connected:false, low:false, vitals:{...NORMAL}, checkin:null, reports:[], alerts:[], patientNews:false});
+let S = fresh();
+function load(){
+  try{ const v = JSON.parse(localStorage.getItem(KEY)); S = v && v.day === todayKey ? Object.assign(fresh(), v) : fresh(); }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+load();
+
+const blankChat = () => [];
+const UI = {route:'patient-home', connecting:'', range:14, table:false, draft:null, sheet:null, reach:'', chat:blankChat(), typing:false, menu:false, armed:false, voted:{}};
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+const NAV = {
+  patient:[['patient-home','Home','home'],['patient-check-in','Check-in','journal'],['patient-trends','Trends','chart'],['patient-messages','Messages','chat'],['patient-assistant','Assistant','leaf'],['patient-profile','Profile','user']],
+  doctor:[['doctor-patients','Patients','users'],['doctor-messages','Messages','chat'],['doctor-feedback','Feedback','bulb']]
+};
+const roleOf = r => r.startsWith('doctor') ? 'doctor' : 'patient';
+const personOf = r => { const m = r.match(/^doctor-patient-(\w+)$/); return m && PEOPLE[m[1]] ? m[1] : null; };
+const valid = r => NAV.patient.concat(NAV.doctor).some(n => n[0] === r) || !!personOf(r);
+
+/* ---------- derived ---------- */
+const newAlerts = () => S.alerts.filter(a => a.status === 'new');
+const unreviewed = () => S.reports.filter(r => !r.reviewed);
+const isLowCheck = c => !!c && (c.feel <= 4 || c.med <= 4);
+function patientSeries(){
+  const p = PEOPLE.sam, v = {};
+  for(const k in VITALS) v[k] = p.hist[k].concat(S.connected ? S.vitals[k] : null);
+  return {vitals:v, feel:p.feel.concat(S.checkin ? S.checkin.feel : null), med:p.med.concat(S.checkin ? S.checkin.med : null)};
+}
+function sharedSeries(id){
+  const p = PEOPLE[id];
+  if(id !== 'sam') return {vitals:p.hist, feel:p.feel, med:p.med};
+  const rv = S.reports.find(r => r.vitals), rc = S.reports.find(r => r.checkin), al = S.alerts[0], v = {};
+  for(const k in VITALS){
+    let today = rv ? rv.vitals[k] : null;
+    if(al && (!rv || al.at > rv.at)) today = al.vitals[k];
+    v[k] = p.hist[k].concat(today);
+  }
+  return {vitals:v, feel:p.feel.concat(rc ? rc.checkin.feel : null), med:p.med.concat(rc ? rc.checkin.med : null)};
+}
+const lastOf = a => { for(let i = a.length - 1; i >= 0; i--) if(a[i] != null) return a[i]; return null; };
+function statusOf(id){
+  if(id === 'sam'){
+    if(newAlerts().length) return ['crit','alert','Urgent alert',0];
+    if(unreviewed().some(r => isLowCheck(r.checkin))) return ['warn','alert','Needs review',1];
+    if(unreviewed().length) return ['new','send','New report',2];
+    return ['','check','Stable',4];
+  }
+  if(id === 'priya') return ['warn','alert','Needs review',3];
+  return ['','check','Stable',4];
+}
+const chip = s => `<span class="chip ${s[0]}">${icon(s[1])}${s[2]}</span>`;
+
+/* ---------- charts ---------- */
+let charts = [];
+function chartBox(cfg){ charts.push(cfg); return `<div class="chart" data-chart="${charts.length - 1}" tabindex="0" role="img" aria-label="${esc(cfg.label)}. Use arrow keys to read each day." style="height:${cfg.height}px"></div>`; }
+function smooth(pts){
+  if(pts.length < 2) return '';
+  const n = pts.length, d = [], m = [];
+  for(let i = 0; i < n - 1; i++) d[i] = (pts[i+1][1] - pts[i][1]) / (pts[i+1][0] - pts[i][0]);
+  m[0] = d[0]; m[n-1] = d[n-2];
+  for(let i = 1; i < n - 1; i++) m[i] = d[i-1] * d[i] <= 0 ? 0 : 2 / (1/d[i-1] + 1/d[i]);
+  let s = `M${pts[0][0]} ${pts[0][1]}`;
+  for(let i = 0; i < n - 1; i++){
+    const h = (pts[i+1][0] - pts[i][0]) / 3;
+    s += `C${pts[i][0]+h} ${pts[i][1]+m[i]*h} ${pts[i+1][0]-h} ${pts[i+1][1]-m[i+1]*h} ${pts[i+1][0]} ${pts[i+1][1]}`;
+  }
+  return s;
+}
+function draw(el){
+  const c = charts[el.dataset.chart]; if(!c) return;
+  const W = el.clientWidth, H = c.height, L = 30, R = 10, T = 12, B = 22;
+  if(W < 60) return;
+  const first = N - c.days, n = c.days;
+  const x = j => L + j * (W - L - R) / (n - 1);
+  const y = v => T + (H - T - B) * (1 - (Math.max(c.min, Math.min(c.max, v)) - c.min) / (c.max - c.min));
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  if(c.band) s += `<rect x="${L}" y="${y(c.band[1])}" width="${W-L-R}" height="${y(c.band[0]) - y(c.band[1])}" rx="6" fill="#DDE5C8" opacity=".6"/>`;
+  c.ticks.forEach(t => s += `<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="rgba(38,54,31,.12)"/><text x="${L-7}" y="${y(t)+4}" text-anchor="end">${t}</text>`);
+  [0, Math.round((n-1)/2), n-1].forEach((j, k) => s += `<text x="${x(j)}" y="${H-4}" text-anchor="${['start','middle','end'][k]}">${j === n-1 ? 'Today' : dayLabel(first+j)}</text>`);
+  c.series.forEach(sr => {
+    const pts = [];
+    sr.values.slice(first).forEach((v, j) => { if(v != null) pts.push([x(j), y(v), v]); });
+    if(!pts.length) return;
+    const path = smooth(pts);
+    s += `<path d="${path}" fill="none" stroke="${sr.color}" stroke-width="2.2" stroke-linecap="round"/>`;
+    const end = pts[pts.length-1];
+    pts.forEach(p => {
+      const bad = c.band && (p[2] < c.band[0] || p[2] > c.band[1]);
+      if(bad) s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#A3261B" stroke="#FBF9F0" stroke-width="2"/>`;
+      else if(p === end) s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${sr.color}" stroke="#FBF9F0" stroke-width="2"/>`;
+    });
+  });
+  s += `<g class="cross"></g></svg><div class="tip" hidden></div>`;
+  el.innerHTML = s;
+  let at = n - 1;
+  const show = j => {
+    at = Math.max(0, Math.min(n-1, j));
+    const i = first + at, g = el.querySelector('.cross'), tip = el.querySelector('.tip');
+    let m = `<line x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${H-B}" stroke="#26361F" stroke-dasharray="3 3" opacity=".6"/>`;
+    let h = `<b>${at === n-1 ? 'Today' : dayLabel(i)}</b>`;
+    c.series.forEach(sr => {
+      const v = sr.values[i];
+      if(v != null) m += `<circle cx="${x(at)}" cy="${y(v)}" r="4.5" fill="${sr.color}" stroke="#FBF9F0" stroke-width="2"/>`;
+      h += `<br>${c.series.length > 1 ? `<span class="key" style="background:${sr.color === '#4F7F1F' ? '#A9D177' : '#DDA8EA'}"></span>${sr.name}: ` : ''}${v == null ? 'No entry' : c.fmt(v)}`;
+    });
+    g.innerHTML = m; tip.innerHTML = h; tip.hidden = false;
+    const w = tip.offsetWidth;
+    tip.style.left = (x(at) + 12 + w > W ? Math.max(0, x(at) - w - 12) : x(at) + 12) + 'px';
+  };
+  const hide = () => { el.querySelector('.cross').innerHTML = ''; el.querySelector('.tip').hidden = true; };
+  el.onpointermove = el.onpointerdown = e => show(Math.round((e.clientX - el.getBoundingClientRect().left - L) / ((W-L-R)/(n-1))));
+  el.onpointerleave = hide; el.onblur = hide;
+  el.onfocus = () => show(at);
+  el.onkeydown = e => { if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); show(at + (e.key === 'ArrowLeft' ? -1 : 1)); } };
+}
+const drawAll = () => document.querySelectorAll('[data-chart]').forEach(draw);
+
+function checkChart(d){
+  return `<div class="legend"><span><span class="key" style="background:var(--chart-a)"></span>How you feel</span><span><span class="key" style="background:var(--chart-b)"></span>How medication is working</span></div>` +
+    chartBox({height:200, days:UI.range, min:1, max:10, ticks:[1,4,7,10], fmt:v => v + ' out of 10', label:'Check-in scores from 1 to 10 over the last ' + UI.range + ' days',
+      series:[{name:'Feeling', color:'#4F7F1F', values:d.feel},{name:'Medication', color:'#8E4E9E', values:d.med}]});
+}
+function vitalCharts(d){
+  return `<div class="pairs">${Object.keys(VITALS).map((k, i) => {
+    const m = VITALS[k], v = lastOf(d.vitals[k]);
+    return `<section class="card ${i % 2 ? 'alt' : ''}"><div class="row between"><h3>${m.name}</h3><span class="note">Latest ${withUnit(k, v)}</span></div>` +
+      chartBox({height:150, days:UI.range, min:m.min, max:m.max, ticks:m.ticks, band:[m.lo, m.hi], fmt:x => withUnit(k, x), label:`${m.name} over the last ${UI.range} days, latest ${withUnit(k, v)}`, series:[{name:m.name, color:'#4F7F1F', values:d.vitals[k]}]}) + `</section>`;
+  }).join('')}</div><p class="note">The shaded band is a typical adult range. Red dots fall outside it.</p>`;
+}
+function dataTable(d){
+  const rows = [];
+  for(let i = N - 1; i >= N - UI.range; i--){
+    const cell = v => v == null ? '–' : v;
+    rows.push(`<tr><td>${i === N-1 ? 'Today' : dayLabel(i)}</td><td>${cell(d.feel[i])}</td><td>${cell(d.med[i])}</td>${d.vitals ? Object.keys(VITALS).map(k => `<td>${d.vitals[k][i] == null ? '–' : fmt(k, d.vitals[k][i])}</td>`).join('') : ''}</tr>`);
+  }
+  return `<div class="card scroll"><table><thead><tr><th>Day</th><th>Feeling</th><th>Medication</th>${d.vitals ? Object.values(VITALS).map(m => `<th>${m.name} (${m.unit})</th>`).join('') : ''}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+const rangeSeg = () => `<div class="seg" role="group" aria-label="Time range">${[7,14].map(r => `<button data-act="range" data-v="${r}" aria-pressed="${UI.range === r}">${r} days</button>`).join('')}</div>`;
+
+/* ---------- patient views ---------- */
+function patientAlert(){
+  const a = S.alerts[0];
+  const reply = a && a.status === 'checkup' ? 'Dr. Okafor has seen this and asks you to book a checkup.' : a && a.status === 'seen' ? 'Dr. Okafor has seen this alert.' : '';
+  if(S.low) return `<div class="alert" role="alert">${icon('alert')}<div class="stack grow"><h2>Your blood oxygen is very low: ${S.vitals.spo2}%</h2><p>Stop what you're doing, sit upright and rest. You may need a checkup. NearBeat has alerted Dr. Okafor.</p><p><strong>If you're struggling to breathe or have chest pain, call emergency services now.</strong></p>${reply ? `<p>${icon('check')} ${reply}</p>` : ''}</div></div>`;
+  if(a && a.status === 'checkup') return `<div class="card clay row">${icon('clock')}<p class="grow">Dr. Okafor asks you to book a checkup after your low oxygen reading.</p><button class="btn small" data-go="patient-messages">Message</button></div>`;
+  return '';
+}
+function vitalsPanel(){
+  if(!S.connected){
+    const busy = UI.connecting;
+    return `<section class="card vitals"><div class="heart"><div class="pebble idle ${busy ? 'searching' : ''}" aria-live="polite">${icon('watch')}<h2>${busy || 'No wearable yet'}</h2>${busy ? '' : '<p class="note">Connect to see your vitals.</p>'}</div></div>
+      <button class="btn fill wide" data-act="connect" ${busy ? 'disabled' : ''}>${icon('watch')} ${busy ? 'Connecting…' : 'Connect wearable'}</button>
+      <p class="note" style="text-align:center">Demo connection. No real device is needed.</p></section>`;
+  }
+  const v = S.vitals;
+  return `<section class="card vitals" aria-label="Current vitals">
+    <div class="row between"><h2>Right now</h2><span class="chip ${S.low ? 'crit' : ''}">${icon('watch')} NearBeat Band connected</span></div>
+    <div class="heart"><div class="pebble beating" style="--beat:${(60/v.hr).toFixed(2)}s">${icon('heart')}<div class="big" data-live="hr">${v.hr}</div><div>beats per minute</div></div></div>
+    <div class="stones">${['spo2','temp','resp','sleep'].map(k => { const m = VITALS[k], st = outOf(k, v[k]);
+      return `<div class="stone ${k === 'spo2' && S.low ? 'low' : ''}"><div class="label">${icon(m.icon)}${k === 'sleep' ? 'Last night' : m.name}</div><div class="val"><span data-live="${k}">${fmt(k, v[k])}</span><small>${m.unit}</small></div><div class="st">${st}</div></div>`; }).join('')}</div>
+  </section>`;
+}
+function home(){
+  const h = new Date().getHours(), hi = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const r = S.reports[0], c = S.checkin;
+  return `<div class="head"><div><h1>${hi}, Sam</h1><p>${new Date().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})}</p></div></div>
+  ${patientAlert()}
+  <div class="cols">${vitalsPanel()}
+    <div class="stack">
+      <section class="card clay stack"><h2>Send to your doctor</h2><p>Share today's readings and check-in with Dr. Okafor from home.</p>
+        <button class="btn terra wide" data-act="open-send">${icon('send')} Send to doctor</button>
+        ${r ? `<p class="row">${r.reviewed ? `<span class="chip">${icon('check')}Reviewed</span><span>Dr. Okafor reviewed your ${clock(r.at)} report.</span>` : `<span class="chip new">${icon('clock')}Sent ${clock(r.at)}</span><span>Waiting for review.</span>`}</p>` : ''}
+      </section>
+      <section class="card alt stack">${c ? `<h2>Today's check-in</h2><div class="pills"><span class="pill ${c.feel <= 4 ? 'low' : ''}">Feeling ${c.feel}/10</span><span class="pill ${c.med <= 4 ? 'low' : ''}">Medication ${c.med}/10</span></div>${lowPrompt()}<div class="row"><button class="btn small" data-go="patient-check-in">Change answers</button><button class="btn small" data-go="patient-trends">See progress</button></div>` : `<h2>How are you today?</h2><p>Two quick ratings help your doctor see whether your medication needs adjusting.</p><div><button class="btn fill" data-go="patient-check-in">${icon('journal')} Start check-in</button></div>`}</section>
+      <section class="card sage row">${icon('leaf')}<p class="grow">Have a question about your readings?</p><button class="btn small" data-go="patient-assistant">Ask the assistant</button></section>
+    </div></div>`;
+}
+function lowPrompt(){
+  const c = S.checkin;
+  if(!isLowCheck(c) || S.reports.some(r => r.checkin && r.checkin.id === c.id)) return '';
+  return `<p><strong>One of today's scores is low.</strong> Send it to Dr. Okafor so they can review it. <button class="link" data-act="open-send">Send now</button></p>`;
+}
+const SYMPTOMS = ['Dizziness','Short of breath','Headache','Tiredness','Cough','Nausea'];
+const newDraft = () => S.checkin ? {...S.checkin, symptoms:S.checkin.symptoms.slice()} : {feel:0, med:0, symptoms:[], note:''};
+function checkIn(){
+  if(!UI.draft) UI.draft = newDraft();
+  const d = UI.draft;
+  const scale = (key, q, lo, hi) => `<fieldset class="card ${key === 'med' ? 'alt' : ''}"><legend>${q}</legend><div class="scale">${Array.from({length:10}, (_, i) => `<button type="button" data-act="score" data-key="${key}" data-v="${i+1}" aria-pressed="${d[key] === i+1}">${i+1}</button>`).join('')}</div><div class="ends"><span>1 = ${lo}</span><span>10 = ${hi}</span></div></fieldset>`;
+  return `<div class="head"><div><h1>Daily check-in</h1><p>Answer for today. It takes under a minute.</p></div></div>
+    ${patientAlert()}
+    ${scale('feel','How are you feeling overall?','very unwell','great')}
+    ${scale('med','How well is your medication working?','not at all','very well')}
+    <fieldset class="card"><legend>Any symptoms today?</legend><div class="chips">${SYMPTOMS.map(s => `<button type="button" class="pick" data-act="symptom" data-v="${s}" aria-pressed="${d.symptoms.includes(s)}">${s}</button>`).join('')}</div></fieldset>
+    <section class="card alt"><label class="field">Anything else to note? (optional)<textarea id="ck-note" data-draft="note" maxlength="300" placeholder="Felt a bit dizzy after my morning dose">${esc(d.note)}</textarea></label></section>
+    <p class="error" id="ck-error" role="alert" hidden></p>
+    <div><button class="btn fill" data-act="save-checkin">${icon('check')} Save check-in</button></div>`;
+}
+function trends(){
+  const d = patientSeries();
+  const shown = S.connected ? d : {feel:d.feel, med:d.med};
+  return `<div class="head"><div><h1>Your progress</h1><p>Touch or hover a chart to read a day.</p></div><div class="row">${rangeSeg()}<button class="btn small" data-act="table" aria-pressed="${UI.table}">${UI.table ? 'Show charts' : 'Show as table'}</button></div></div>
+    ${patientAlert()}
+    ${isLowCheck(S.checkin) ? `<div class="card clay">${lowPrompt() || '<p>Your low score has been sent to Dr. Okafor.</p>'}</div>` : ''}
+    ${UI.table ? dataTable(shown) : `<section class="card"><div class="row between"><h2>Check-ins</h2>${S.checkin ? `<span class="chip">${icon('check')}Updated today</span>` : `<button class="btn small" data-go="patient-check-in">Add today's check-in</button>`}</div>${checkChart(d)}</section>
+    <h2>Vitals</h2>
+    ${S.connected ? vitalCharts(d) : `<div class="card sage row">${icon('watch')}<p class="grow">Connect your wearable to see vitals trends.</p><button class="btn fill small" data-go="patient-home">Go to connect</button></div>`}`}`;
+}
+const DOCS = [['Dr. Lena Chen','Lung specialist','1.2 mi','LC'],['Dr. Mateo Ruiz','Internal medicine','2.4 mi','MR'],['Dr. Noor Haddad','Heart specialist','3.1 mi','NH'],['Dr. Evan Brooks','Family medicine','4.6 mi','EB']];
+const bubble = (me, text, when) => `<div class="msg ${me ? 'me' : ''}">${text}${when ? `<small>${when}</small>` : ''}</div>`;
+const composer = (act, ph) => `<form class="composer" data-form="${act}"><input type="text" name="text" aria-label="${ph}" placeholder="${ph}" maxlength="200" autocomplete="off"><button class="btn fill" aria-label="Send">${icon('send')}</button></form>`;
+function messages(){
+  const choice = (v, ic, t, s) => `<button class="choice" data-act="reach" data-v="${v}" aria-pressed="${UI.reach === v}">${icon(ic)}<strong>${t}</strong><span>${s}</span></button>`;
+  let body = '';
+  if(UI.reach === 'mine') body = `<section class="card"><div class="row"><span class="avatar">AO</span><div class="grow"><h3>Dr. Amara Okafor</h3><p class="note">Usually replies within a day</p></div></div><div class="thread" style="margin-top:14px">${bubble(false,'Morning, Sam. How has the new dose been?','Tuesday')}${bubble(true,'Better. Less dizzy than last week.','Tuesday')}${bubble(false,"Good to hear. Keep up the daily check-ins and send me a report this week.",'Tuesday')}</div>${composer('preview-msg','Write a message')}</section>`;
+  if(UI.reach === 'near') body = `<div class="stack">${DOCS.map(d => `<div class="person"><span class="avatar">${d[3]}</span><span class="who"><strong>${d[0]}</strong>${d[1]}</span><span class="chip">${icon('pin')}${d[2]}</span><button class="btn small" data-act="preview" data-v="Messaging a nearby doctor isn't active in this demo.">Message</button></div>`).join('')}</div>`;
+  return `<div class="head"><div><h1>Who do you want to reach?</h1><p>You choose each time.</p></div><span class="chip new">Preview screen</span></div>
+    ${patientAlert()}
+    <div class="pairs">${choice('mine','user','My doctor','Dr. Okafor, who already knows your history.')}${choice('near','pin','Nearby network','4 doctors within 5 miles who can take new questions.')}</div>${body}`;
+}
+const ASKS = ['Any tips for my breathing?','How have I been doing lately?','What should I tell my doctor?'];
+function answer(i){
+  const d = patientSeries(), p = PEOPLE.sam;
+  if(i === 0) return S.low ? `Your oxygen reads ${S.vitals.spo2}% right now, which is very low. Sit upright, rest, and follow your asthma plan. If you're struggling to breathe, have chest pain, or don't improve, call emergency services now.` : 'You have mild asthma on file. Keep your inhaler close and note what sets symptoms off. Slow breathing can help: in through your nose for 4 counts, out through pursed lips for 6. If breathing gets hard or your inhaler is not helping, get medical help right away.';
+  if(i === 1) return `Over two weeks your "how you feel" score went from ${p.feel[0]} to ${lastOf(d.feel)}, and your medication score went from ${p.med[0]} to ${lastOf(d.med)}.${S.connected ? ` Your oxygen is ${S.vitals.spo2}% and your heart rate is ${S.vitals.hr} bpm.` : ''}`;
+  return `Share your latest check-in${S.connected ? " and today's readings" : ''}, how the morning Lisinopril has felt, and any symptoms such as dizziness or cough. You can send all of it from Home.`;
+}
+function assistant(){
+  return `<div class="head"><div><h1>Health assistant</h1><p>It knows your profile and recent readings.</p></div><span class="chip new">Preview: pre-written replies</span></div>
+    ${patientAlert()}
+    <section class="card"><div class="thread" aria-live="polite">${bubble(false,'Hi Sam. I can see you have mild asthma and high blood pressure. What would you like help with?')}${UI.chat.map(m => bubble(m.me, esc(m.text))).join('')}${UI.typing ? bubble(false,'Thinking…') : ''}</div>
+    <div class="chips" style="margin-top:16px">${ASKS.map((q, i) => `<button class="pick" data-act="ask" data-v="${i}">${q}</button>`).join('')}</div>
+    ${composer('assistant','Ask a question')}
+    <p class="note" style="margin-top:10px">General tips only. This is not a diagnosis and does not replace your doctor.</p></section>`;
+}
+function profile(){
+  const p = PEOPLE.sam;
+  return `<div class="head"><div><h1>Profile and device</h1><p>What your care team sees about you.</p></div><span class="chip new">Preview screen</span></div>
+  ${patientAlert()}
+  <div class="cols"><section class="card stack"><div class="row"><span class="avatar" style="width:60px;height:58px;font-size:18px">${p.initials}</span><div class="grow"><h2>${p.name}</h2><p class="note">Patient of Dr. Okafor</p></div></div>
+    <dl><dt>Age</dt><dd>${p.age}</dd><dt>Weight</dt><dd>${p.weight}</dd><dt>Height</dt><dd>${p.height}</dd><dt>Conditions</dt><dd>${p.conditions}</dd><dt>Medications</dt><dd>${p.meds.join('<br>')}</dd><dt>Emergency contact</dt><dd>Alex Rivera</dd></dl>
+    <div><button class="btn small" data-act="preview" data-v="Editing the profile isn't active in this demo.">Edit profile</button></div></section>
+  <div class="stack"><section class="card alt stack"><div class="row between"><h2>NearBeat Band</h2><span class="chip ${S.connected ? '' : 'warn'}">${icon(S.connected ? 'check' : 'watch')}${S.connected ? 'Connected' : 'Not connected'}</span></div>
+    ${S.connected ? `<div class="row between"><span>Battery</span><strong>82%</strong></div><div class="meter"><i style="width:82%"></i></div><div><button class="btn small" data-act="disconnect">Disconnect</button></div>` : `<div><button class="btn fill" data-act="connect" ${UI.connecting ? 'disabled' : ''}>${icon('watch')} ${UI.connecting || 'Connect wearable'}</button></div>`}</section>
+    <section class="card sage stack"><h2>Wireless charging dock</h2>
+    <svg viewBox="0 0 240 130" role="img" aria-label="The band resting on a pebble-shaped charging dock" style="width:100%;max-width:300px;justify-self:center"><path fill="#4F6B3F" d="M40 98c4-18 38-26 84-26 48 0 82 10 78 28-3 16-40 22-82 22-48 0-83-8-80-24z"/><path fill="#26361F" d="M92 84c-18 0-26-4-24-10l16-6zm56 0c18 0 26-4 24-10l-16-6z"/><rect x="82" y="34" width="76" height="52" rx="24" fill="#26361F"/><rect x="89" y="40" width="62" height="40" rx="19" fill="#F6F2E4"/><path fill="#A6522C" d="M123 46 110 62h9l-3 13 14-18h-9z"/><path fill="none" stroke="#A6522C" stroke-width="3" stroke-linecap="round" d="M64 40c-8 10-8 28 0 38M48 30c-14 18-14 42 0 58M176 40c8 10 8 28 0 38M192 30c14 18 14 42 0 58"/></svg>
+    <p>Set the band on the dock to charge. A full charge is planned to take about 90 minutes.</p></section></div></div>`;
+}
+
+/* ---------- doctor views ---------- */
+function doctorAlert(){
+  const a = newAlerts()[0]; if(!a) return '';
+  return `<div class="alert" role="alert">${icon('alert')}<div class="stack grow"><h2>Sam Rivera: blood oxygen ${a.vitals.spo2}%</h2><p>Detected by the wearable at ${clock(a.at)}. Heart rate ${a.vitals.hr} bpm, breathing ${a.vitals.resp} per minute. Sam may need a checkup.</p><div class="row"><button class="btn fill small" data-act="alert" data-id="${a.id}" data-v="checkup">Ask Sam to book a checkup</button><button class="btn small" data-act="alert" data-id="${a.id}" data-v="seen">Mark as seen</button>${UI.route !== 'doctor-patient-sam' ? '<button class="btn small" data-go="doctor-patient-sam">Open record</button>' : ''}</div></div></div>`;
+}
+function patients(){
+  const ids = Object.keys(PEOPLE).sort((a, b) => statusOf(a)[3] - statusOf(b)[3]);
+  const need = ids.filter(i => statusOf(i)[3] < 4).length;
+  return `<div class="head"><div><h1>Your patients</h1><p>${need ? `${need} of ${ids.length} need your attention.` : 'Everyone is stable.'}</p></div></div>
+  ${doctorAlert()}
+  <div class="stack">${ids.map(id => { const p = PEOPLE[id], s = statusOf(id), d = sharedSeries(id);
+    const r = id === 'sam' ? S.reports[0] : null;
+    const sub = id === 'sam' ? (r ? `Report received at ${clock(r.at)}` : 'No report yet today') : id === 'priya' ? 'Medication score 4 or lower this week' : 'No concerns this week';
+    return `<button class="person ${s[3] === 0 ? 'urgent' : ''}" data-go="doctor-patient-${id}"><span class="avatar">${p.initials}</span><span class="who"><strong>${p.name}</strong>${p.age} · ${p.conditions}<span class="note" style="display:block">${sub}</span></span><span class="mini"><span><b>${fmt('hr', lastOf(d.vitals.hr))}</b>bpm</span><span><b>${lastOf(d.vitals.spo2)}%</b>oxygen</span><span><b>${lastOf(d.feel)}/10</b>feeling</span></span>${chip(s)}</button>`; }).join('')}</div>`;
+}
+function reportCard(r){
+  const c = r.checkin;
+  return `<article class="report"><div class="row between"><h3>Report at ${clock(r.at)}</h3>${r.reviewed ? `<span class="chip">${icon('check')}Reviewed</span>` : isLowCheck(c) ? chip(['warn','alert','Low score']) : chip(['new','send','New'])}</div>
+    ${r.vitals ? `<div class="pills">${Object.keys(VITALS).map(k => `<span class="pill ${k !== 'sleep' && outOf(k, r.vitals[k]) !== 'In usual range' ? 'low' : ''}">${VITALS[k].name} ${withUnit(k, r.vitals[k])}</span>`).join('')}</div>` : ''}
+    ${c ? `<div class="pills"><span class="pill ${c.feel <= 4 ? 'low' : ''}">Feeling ${c.feel}/10</span><span class="pill ${c.med <= 4 ? 'low' : ''}">Medication ${c.med}/10</span>${c.symptoms.map(s => `<span class="pill">${esc(s)}</span>`).join('')}</div>${c.note ? `<p>Check-in note: ${esc(c.note)}</p>` : ''}` : ''}
+    ${r.note ? `<p>Message from Sam: ${esc(r.note)}</p>` : ''}
+    ${r.reviewed ? '' : `<div><button class="btn fill small" data-act="review" data-id="${r.id}">Mark reviewed</button></div>`}</article>`;
+}
+function detail(id){
+  const p = PEOPLE[id], d = sharedSeries(id);
+  const past = id === 'sam' ? S.alerts.filter(a => a.status !== 'new') : [];
+  const reports = id !== 'sam' ? `<p class="note">No new reports from ${p.name.split(' ')[0]}. Trends below come from earlier syncs.</p>` : S.reports.length ? S.reports.map(reportCard).join('') : `<p class="note">No reports yet today. When Sam sends one, it appears here.</p>`;
+  return `<div><button class="btn small" data-go="doctor-patients">${icon('back')} All patients</button></div>
+    <div class="head"><div class="row"><span class="avatar" style="width:56px;height:54px;font-size:17px">${p.initials}</span><div><h1>${p.name}</h1><p>${p.age} · ${p.conditions}</p></div></div>${chip(statusOf(id))}</div>
+    ${doctorAlert()}
+    ${id === 'priya' ? `<div class="card clay row">${icon('alert')}<p class="grow"><strong>Medication score has been 4 or lower on most of the last 6 days.</strong> Consider reviewing the dose.</p></div>` : ''}
+    <section class="card stack"><h2>Reports from home</h2>${reports}${past.map(a => `<p class="note">${clock(a.at)}: low oxygen alert (${a.vitals.spo2}%). ${a.status === 'checkup' ? 'You asked Sam to book a checkup.' : 'Marked as seen.'}</p>`).join('')}</section>
+    <div class="head"><h2>Recent trends</h2><div class="row">${rangeSeg()}<button class="btn small" data-act="table" aria-pressed="${UI.table}">${UI.table ? 'Show charts' : 'Show as table'}</button></div></div>
+    ${UI.table ? dataTable(d) : `<section class="card"><h3>Check-ins</h3>${checkChart(d).replace('How you feel','How they feel')}</section>${vitalCharts(d)}`}
+    <section class="card alt stack"><div class="row between"><h2>Diagnosis record</h2><span class="chip new">Preview</span></div>
+      <dl>${p.dx.map(x => `<dt>${x[1]}</dt><dd>${x[0]}</dd>`).join('')}</dl>
+      <form class="stack" data-form="diagnosis"><label class="field">Condition name<input type="text" name="text" id="dx-name" placeholder="Alpha-1 antitrypsin deficiency" maxlength="120"></label><label class="tick"><input type="checkbox" id="dx-rare"><span>This is a rare disease. Add it to the rare disease record.</span></label><div><button class="btn small">Record diagnosis</button></div></form></section>`;
+}
+function doctorMessages(){
+  return `<div class="head"><div><h1>Messages</h1><p>Conversations with your patients.</p></div><span class="chip new">Preview screen</span></div>
+  ${doctorAlert()}
+  <div class="cols"><section class="card"><div class="row"><span class="avatar">SR</span><div class="grow"><h3>Sam Rivera</h3><p class="note">Mild asthma, high blood pressure</p></div></div><div class="thread" style="margin-top:14px">${bubble(true,'Morning, Sam. How has the new dose been?','Tuesday')}${bubble(false,'Better. Less dizzy than last week.','Tuesday')}${bubble(true,'Good to hear. Keep up the daily check-ins and send me a report this week.','Tuesday')}</div>${composer('preview-msg','Reply to Sam')}</section>
+  <div class="stack">${[['PN','Priya Nair','The headaches are back this week.'],['MB','Marcus Bell','Thanks, I booked the follow-up.'],['JL','Jordan Lee','Refill picked up.']].map(t => `<button class="person" data-act="preview" data-v="Only Sam's conversation is shown in this demo."><span class="avatar">${t[0]}</span><span class="who"><strong>${t[1]}</strong>${t[2]}</span></button>`).join('')}</div></div>`;
+}
+const IDEAS = [
+  ['afib','Irregular heart rhythm','Dr. Amara Okafor','Flag uneven beat patterns for patients over 60.',14,'Under review',"We're testing what the band's sensor can pick up reliably."],
+  ['apnea','Overnight oxygen dips','Dr. Lena Chen','Repeated drops during sleep can point to sleep apnea.',11,'Planned next',''],
+  ['fever','Fever after surgery','Dr. Mateo Ruiz','Alert if temperature climbs over two days at home.',6,'Needs detail','Which temperature rise should trigger an alert?']
+];
+function feedback(){
+  return `<div class="head"><div><h1>Suggest what to monitor</h1><p>Tell the app developers which conditions the wearable should watch next.</p></div><span class="chip new">Preview screen</span></div>
+  ${doctorAlert()}
+  <div class="cols"><div class="stack">${IDEAS.map(i => `<article class="card stack"><div class="row between"><h3>${i[1]}</h3><span class="chip">${i[5]}</span></div><p>${i[3]}</p><p class="note">Suggested by ${i[2]}</p>${i[6] ? `<div class="report"><p><strong>Developer team:</strong> ${i[6]}</p></div>` : ''}<div><button class="btn small ${UI.voted[i[0]] ? 'fill' : ''}" data-act="vote" data-v="${i[0]}" aria-pressed="${!!UI.voted[i[0]]}">${icon('up')} ${i[4] + (UI.voted[i[0]] ? 1 : 0)} doctors agree</button></div></article>`).join('')}</div>
+  <form class="card clay stack" data-form="idea"><h2>New suggestion</h2><label class="field">Condition<input type="text" name="text" id="idea-name" placeholder="Early signs of COPD flare-ups" maxlength="120"></label><label class="field">What should the wearable track?<select id="idea-signal">${Object.values(VITALS).map(v => `<option>${v.name}</option>`).join('')}<option>Something new</option></select></label><label class="field">Why does it matter?<textarea id="idea-why" maxlength="400" placeholder="Describe who it helps and what should trigger an alert"></textarea></label><div><button class="btn terra">Send suggestion</button></div></form></div>`;
+}
+
+/* ---------- chrome ---------- */
+function chrome(){
+  const role = roleOf(UI.route);
+  const dDot = newAlerts().length || unreviewed().length, pDot = S.patientNews;
+  $('#top').innerHTML = `<div class="top-in"><div class="brand">${LOGO}<span>NearBeat</span></div>
+    <div class="roles" role="group" aria-label="View as"><button data-act="role" data-v="patient" aria-pressed="${role === 'patient'}">Patient${pDot && role !== 'patient' ? '<span class="dot" title="New from your doctor"></span>' : ''}</button><button data-act="role" data-v="doctor" aria-pressed="${role === 'doctor'}">Doctor${dDot && role !== 'doctor' ? '<span class="dot" title="New from a patient"></span>' : ''}</button></div>
+    <button class="iconbtn" data-act="menu" aria-label="Demo tools" aria-expanded="${UI.menu}">${icon('flask')}<span class="demo-label">Demo tools</span></button>
+    ${role === 'patient' ? '<button class="avatar" data-go="patient-profile" aria-label="Profile and device">SR</button>' : '<span class="avatar" title="Dr. Amara Okafor">AO</span>'}</div>
+    ${UI.menu ? `<div class="menu"><h3>Demo tools</h3><p>For presenting. These stand in for the real wearable.</p><button class="btn ${S.low ? '' : 'terra'}" data-act="low">${icon('drop')} ${S.low ? 'Return oxygen to normal' : 'Simulate low oxygen'}</button><button class="btn" data-act="reset">${UI.armed ? 'Press again to reset' : 'Reset demo'}</button></div>` : ''}`;
+  const cur = personOf(UI.route) ? 'doctor-patients' : UI.route;
+  $('#side').innerHTML = NAV[role].map(n => `<button data-go="${n[0]}" ${cur === n[0] ? 'aria-current="page"' : ''}>${icon(n[2])}${n[1]}</button>`).join('') + '<p class="note">Concept demo with made-up people and readings. Not a medical device.</p>';
+  $('#tabs').innerHTML = NAV[role].filter(n => n[0] !== 'patient-profile').map(n => `<button data-go="${n[0]}" ${cur === n[0] ? 'aria-current="page"' : ''}><span>${icon(n[2])}</span>${n[1]}</button>`).join('');
+}
+const VIEWS = {'patient-home':home,'patient-check-in':checkIn,'patient-trends':trends,'patient-messages':messages,'patient-assistant':assistant,'patient-profile':profile,'doctor-patients':patients,'doctor-messages':doctorMessages,'doctor-feedback':feedback};
+function render(){
+  if(UI.route === 'patient-home' && S.patientNews){ S.patientNews = false; save(); }
+  charts = [];
+  const id = personOf(UI.route);
+  chrome();
+  $('#main').innerHTML = id ? detail(id) : VIEWS[UI.route]();
+  drawAll();
+}
+function sheet(){
+  const s = UI.sheet, layer = $('#layer');
+  if(!s){ layer.innerHTML = ''; return; }
+  let body;
+  if(s === 'sent') body = `<div class="done">${icon('check')}</div><h2 id="sheet-title" style="text-align:center">Sent to Dr. Okafor</h2><p style="text-align:center">You'll see it here when they've reviewed it.</p><button class="btn fill wide" data-act="view-doctor">See it as the doctor</button><button class="btn wide" data-act="close">Done</button>`;
+  else {
+    const v = S.vitals, c = S.checkin, none = !S.connected && !c;
+    body = `<h2 id="sheet-title">Send to Dr. Okafor</h2>
+    ${S.connected ? `<label class="tick"><input type="checkbox" id="inc-vitals" checked><span><strong>Today's vitals</strong><br>Heart ${v.hr} bpm, oxygen ${v.spo2}%, temperature ${fmt('temp', v.temp)}°F, breathing ${v.resp}, sleep ${fmt('sleep', v.sleep)} h</span></label>` : '<p class="note">Vitals aren\'t included because no wearable is connected.</p>'}
+    ${c ? `<label class="tick"><input type="checkbox" id="inc-check" checked><span><strong>Today's check-in</strong><br>Feeling ${c.feel}/10, medication ${c.med}/10</span></label>` : `<p class="note">No check-in yet today. <button class="link" data-act="goto-check">Do one first</button></p>`}
+    <label class="field">Add a message (optional)<textarea id="send-note" maxlength="300" placeholder="Anything you want your doctor to know"></textarea></label>
+    <p class="error" id="send-error" role="alert" hidden></p>
+    <button class="btn terra wide" data-act="send" ${none ? 'disabled' : ''}>${icon('send')} Send report</button><button class="btn wide" data-act="close">Cancel</button>`;
+  }
+  layer.innerHTML = `<div class="overlay" data-overlay><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">${body}</div></div>`;
+  const f = layer.querySelector('input,button'); if(f) f.focus();
+}
+let toastTimer;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, 3200); }
+
+function show(route){
+  if(route !== UI.route){
+    UI.reach = ''; UI.table = false;
+    if(route === 'patient-check-in') UI.draft = null;
+  }
+  UI.route = route; UI.menu = false; UI.armed = false; UI.sheet = null;
+  sheet(); render(); window.scrollTo(0, 0);
+}
+function go(route){
+  show(route);
+  try{ if(location.hash !== '#' + route) location.hash = route; }catch(e){}
+}
+window.addEventListener('hashchange', () => { const r = location.hash.slice(1); const next = valid(r) ? r : 'patient-home'; if(next !== UI.route) show(next); });
+
+function connect(){
+  if(S.connected || UI.connecting) return;
+  UI.connecting = 'Searching…'; render();
+  later(() => { UI.connecting = 'Pairing…'; render(); }, 1300);
+  later(() => { UI.connecting = ''; S.connected = true; save(); render(); toast('NearBeat Band connected'); }, 2600);
+}
+function toggleLow(){
+  UI.menu = false;
+  if(!S.connected){ render(); toast('Connect the wearable first, from the patient Home screen.'); return; }
+  S.low = !S.low;
+  if(S.low){
+    S.vitals = {...S.vitals, hr:108, spo2:86, resp:24};
+    S.alerts.unshift({id:Date.now(), at:Date.now(), status:'new', vitals:{...S.vitals}});
+  } else S.vitals = {...NORMAL};
+  save(); render(); window.scrollTo(0, 0);
+  if(!S.low) toast('Readings are back to normal');
+}
+
+const ACT = {
+  role:v => go(v.v === 'doctor' ? 'doctor-patients' : 'patient-home'),
+  menu:() => { UI.menu = !UI.menu; UI.armed = false; chrome(); },
+  low:toggleLow,
+  reset:() => {
+    if(!UI.armed){ UI.armed = true; chrome(); return; }
+    timers.forEach(clearTimeout); timers = [];
+    S = fresh(); save(); Object.assign(UI, {connecting:'', draft:null, chat:blankChat(), typing:false, voted:{}, range:14});
+    go('patient-home'); toast('Demo reset');
+  },
+  connect:connect,
+  disconnect:() => { S.connected = false; S.low = false; S.vitals = {...NORMAL}; save(); render(); toast('Wearable disconnected'); },
+  'open-send':() => { UI.sheet = 'form'; sheet(); },
+  close:() => { UI.sheet = null; sheet(); render(); },
+  'goto-check':() => go('patient-check-in'),
+  send:() => {
+    const iv = $('#inc-vitals'), ic = $('#inc-check'), note = $('#send-note').value.trim();
+    const vit = iv && iv.checked, ck = ic && ic.checked;
+    if(!vit && !ck && !note){ const e = $('#send-error'); e.textContent = 'Choose something to send, or write a message.'; e.hidden = false; return; }
+    S.reports.unshift({id:Date.now(), at:Date.now(), vitals:vit ? {...S.vitals} : null, checkin:ck ? {...S.checkin} : null, note, reviewed:false});
+    save(); UI.sheet = 'sent'; render(); sheet();
+  },
+  'view-doctor':() => go('doctor-patient-sam'),
+  review:v => { const r = S.reports.find(r => r.id == v.id); if(r){ r.reviewed = true; S.patientNews = true; save(); render(); toast('Marked reviewed. Sam can see this.'); } },
+  alert:v => { const a = S.alerts.find(a => a.id == v.id); if(a){ S.alerts.forEach(x => { if(x.status === 'new') x.status = v.v; }); S.patientNews = true; save(); render(); toast(v.v === 'checkup' ? 'Checkup request shown to Sam' : 'Alert marked as seen'); } },
+  score:(v, el) => { UI.draft[v.key] = Number(v.v); el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); $('#ck-error').hidden = true; },
+  symptom:(v, el) => { const l = UI.draft.symptoms, i = l.indexOf(v.v); i < 0 ? l.push(v.v) : l.splice(i, 1); el.setAttribute('aria-pressed', i < 0); },
+  'save-checkin':() => {
+    const d = UI.draft;
+    if(!d.feel || !d.med){ const e = $('#ck-error'); e.textContent = 'Pick a number for both questions, then save.'; e.hidden = false; return; }
+    S.checkin = {id:Date.now(), feel:d.feel, med:d.med, symptoms:d.symptoms.slice(), note:d.note.trim()};
+    save(); UI.draft = null; go('patient-trends'); toast('Check-in saved');
+  },
+  range:v => { UI.range = Number(v.v); render(); },
+  table:() => { UI.table = !UI.table; render(); },
+  reach:v => { UI.reach = v.v; render(); },
+  preview:v => toast(v.v),
+  ask:v => {
+    if(UI.typing) return;
+    const i = Number(v.v); UI.chat.push({me:true, text:ASKS[i]}); UI.typing = true; render();
+    later(() => { UI.typing = false; UI.chat.push({me:false, text:answer(i)}); if(UI.route === 'patient-assistant') render(); }, 900);
+  },
+  vote:v => { UI.voted[v.v] = !UI.voted[v.v]; render(); }
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-act]');
+  if(UI.menu && !e.target.closest('.menu') && !(t && t.dataset.act === 'menu') && e.target.isConnected){ UI.menu = false; UI.armed = false; chrome(); }
+  if(e.target.hasAttribute && e.target.hasAttribute('data-overlay')){ ACT.close(); return; }
+  if(!t || t.disabled) return;
+  if(t.dataset.go) go(t.dataset.go);
+  else if(ACT[t.dataset.act]) ACT[t.dataset.act](t.dataset, t);
+});
+document.addEventListener('input', e => { if(e.target.dataset.draft && UI.draft) UI.draft[e.target.dataset.draft] = e.target.value; });
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, kind = f.dataset.form, text = f.elements.text.value.trim();
+  if(!text){ toast(kind === 'assistant' ? 'Type a question first.' : kind === 'preview-msg' ? 'Type a message first.' : 'Enter a condition name first.'); return; }
+  if(kind === 'assistant'){
+    UI.chat.push({me:true, text}, {me:false, text:'This preview only answers the three suggested questions. Pick one above.'}); render();
+  } else {
+    f.reset();
+    toast(kind === 'preview-msg' ? "Preview only. Messages aren't sent in this demo." : kind === 'idea' ? "Preview only. Suggestions aren't sent in this demo." : "Preview only. Diagnoses aren't saved in this demo.");
+  }
+});
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if(UI.sheet) ACT.close(); else if(UI.menu){ UI.menu = false; chrome(); }
+});
+window.addEventListener('storage', e => { if(e.key === KEY){ load(); render(); } });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+
+/* gentle live readings */
+setInterval(() => {
+  if(!S.connected) return;
+  const base = S.low ? 108 : 72;
+  S.vitals.hr = Math.max(base - 3, Math.min(base + 3, S.vitals.hr + Math.round(Math.random() * 2 - 1)));
+  const el = document.querySelector('[data-live="hr"]');
+  if(el) el.textContent = S.vitals.hr;
+}, 2400);
+
+const start = location.hash.slice(1);
+UI.route = valid(start) ? start : 'patient-home';
+render();
+})();
+</script>
