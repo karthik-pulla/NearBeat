@@ -124,7 +124,7 @@ legend+*{clear:both}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .pick{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 15px}
 .pick[aria-pressed="true"]{background:var(--clay);border-color:var(--terra);color:var(--terra-deep);font-weight:600}
-textarea,input[type=text],select{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 13px}
+textarea,input[type=text],input[type=password],select{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 13px}
 textarea{resize:vertical;min-height:76px}
 label.field{display:grid;gap:5px;font-weight:500;font-size:14px}
 label.tick{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;background:var(--paper);border-radius:16px}
@@ -182,6 +182,21 @@ dt{color:var(--soft)} dd{margin:0;font-weight:500;text-align:right}
 @keyframes pop{from{transform:scale(.4)}70%{transform:scale(1.08)}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:60;background:var(--ink);color:var(--moss-ink);border-radius:999px;padding:10px 20px;font-weight:500;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 
+/* login */
+.top:empty{display:none}
+body.is-login .side,body.is-login .tabs{display:none}
+body.is-login .shell{grid-template-columns:minmax(0,1fr);max-width:1100px;padding-block:32px}
+.login{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;min-height:calc(100vh - 80px)}
+.login-art{display:grid;gap:22px;justify-items:start}
+.tagline{font-size:clamp(30px,5vw,46px);line-height:1.12;max-width:15ch}
+.login-art .extra p{align-items:flex-start;flex-wrap:nowrap;max-width:42ch}
+.login-art .stack.extra svg.i{color:var(--terra);margin-top:2px}
+.login-card{padding:28px;border-radius:34px 18px 34px 18px}
+.login-card .seg button{flex:1}
+.divider{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:13px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.menu .row strong{display:block;font:500 16px var(--display)}
+@media (max-width:760px){.login{grid-template-columns:minmax(0,1fr);gap:22px;min-height:0}.login-art{gap:14px}.login-art .extra{display:none}body.is-login .shell{padding-block:20px 32px}}
 @media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
   .shell{grid-template-columns:minmax(0,1fr);padding-block:16px calc(96px + env(safe-area-inset-bottom,0px))}
@@ -293,7 +308,7 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} 
 load();
 
 const blankChat = () => [];
-const UI = {route:'patient-home', connecting:'', range:14, table:false, draft:null, sheet:null, reach:'', chat:blankChat(), typing:false, menu:false, armed:false, voted:{}};
+const UI = {route:'login', authed:false, loginRole:'patient', connecting:'', range:14, table:false, draft:null, sheet:null, reach:'', chat:blankChat(), typing:false, menu:'', armed:false, voted:{}};
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
@@ -303,7 +318,7 @@ const NAV = {
 };
 const roleOf = r => r.startsWith('doctor') ? 'doctor' : 'patient';
 const personOf = r => { const m = r.match(/^doctor-patient-(\w+)$/); return m && PEOPLE[m[1]] ? m[1] : null; };
-const valid = r => NAV.patient.concat(NAV.doctor).some(n => n[0] === r) || !!personOf(r);
+const valid = r => r === 'login' || NAV.patient.concat(NAV.doctor).some(n => n[0] === r) || !!personOf(r);
 
 /* ---------- derived ---------- */
 const newAlerts = () => S.alerts.filter(a => a.status === 'new');
@@ -596,15 +611,44 @@ function chrome(){
   const dDot = newAlerts().length || unreviewed().length, pDot = S.patientNews;
   $('#top').innerHTML = `<div class="top-in"><div class="brand">${LOGO}<span>NearBeat</span></div>
     <div class="roles" role="group" aria-label="View as"><button data-act="role" data-v="patient" aria-pressed="${role === 'patient'}">Patient${pDot && role !== 'patient' ? '<span class="dot" title="New from your doctor"></span>' : ''}</button><button data-act="role" data-v="doctor" aria-pressed="${role === 'doctor'}">Doctor${dDot && role !== 'doctor' ? '<span class="dot" title="New from a patient"></span>' : ''}</button></div>
-    <button class="iconbtn" data-act="menu" aria-label="Demo tools" aria-expanded="${UI.menu}">${icon('flask')}<span class="demo-label">Demo tools</span></button>
-    ${role === 'patient' ? '<button class="avatar" data-go="patient-profile" aria-label="Profile and device">SR</button>' : '<span class="avatar" title="Dr. Amara Okafor">AO</span>'}</div>
-    ${UI.menu ? `<div class="menu"><h3>Demo tools</h3><p>For presenting. These stand in for the real wearable.</p><button class="btn ${S.low ? '' : 'terra'}" data-act="low">${icon('drop')} ${S.low ? 'Return oxygen to normal' : 'Simulate low oxygen'}</button><button class="btn" data-act="reset">${UI.armed ? 'Press again to reset' : 'Reset demo'}</button></div>` : ''}`;
+    <button class="iconbtn" data-act="menu" aria-label="Demo tools" aria-expanded="${UI.menu === 'demo'}">${icon('flask')}<span class="demo-label">Demo tools</span></button>
+    <button class="avatar" data-act="account" aria-label="Account menu" aria-expanded="${UI.menu === 'account'}">${role === 'patient' ? 'SR' : 'AO'}</button></div>
+    ${UI.menu === 'demo' ? `<div class="menu"><h3>Demo tools</h3><p>For presenting. These stand in for the real wearable.</p><button class="btn ${S.low ? '' : 'terra'}" data-act="low">${icon('drop')} ${S.low ? 'Return oxygen to normal' : 'Simulate low oxygen'}</button><button class="btn" data-act="reset">${UI.armed ? 'Press again to reset' : 'Reset demo'}</button></div>` : ''}
+    ${UI.menu === 'account' ? `<div class="menu"><div class="row"><span class="avatar">${role === 'patient' ? 'SR' : 'AO'}</span><div><strong>${role === 'patient' ? 'Sam Rivera' : 'Dr. Amara Okafor'}</strong><p class="note">${role === 'patient' ? 'Patient' : 'Doctor'}</p></div></div>${role === 'patient' ? `<button class="btn" data-go="patient-profile">${icon('user')} Profile and device</button>` : ''}<button class="btn" data-act="logout">Log out</button></div>` : ''}`;
   const cur = personOf(UI.route) ? 'doctor-patients' : UI.route;
   $('#side').innerHTML = NAV[role].map(n => `<button data-go="${n[0]}" ${cur === n[0] ? 'aria-current="page"' : ''}>${icon(n[2])}${n[1]}</button>`).join('') + '<p class="note">Concept demo with made-up people and readings. Not a medical device.</p>';
   $('#tabs').innerHTML = NAV[role].filter(n => n[0] !== 'patient-profile').map(n => `<button data-go="${n[0]}" ${cur === n[0] ? 'aria-current="page"' : ''}><span>${icon(n[2])}</span>${n[1]}</button>`).join('');
 }
 const VIEWS = {'patient-home':home,'patient-check-in':checkIn,'patient-trends':trends,'patient-messages':messages,'patient-assistant':assistant,'patient-profile':profile,'doctor-patients':patients,'doctor-messages':doctorMessages,'doctor-feedback':feedback};
+function loginView(){
+  const doc = UI.loginRole === 'doctor';
+  return `<section class="login">
+    <div class="login-art"><div class="brand">${LOGO}<span>NearBeat</span></div>
+      <h1 class="tagline">Your vitals, shared with your doctor from home.</h1>
+      <div class="extra stack"><p class="row">${icon('watch')}<span>Connect your wearable and watch your readings update.</span></p><p class="row">${icon('journal')}<span>Check in each day so your doctor sees how you're really doing.</span></p><p class="row">${icon('send')}<span>Send a report in one tap, with no clinic visit.</span></p></div>
+      <div class="pebble beating extra" aria-hidden="true" style="--beat:.83s;width:210px">${icon('heart')}<div class="big" style="font-size:62px">72</div><div>beats per minute</div></div></div>
+    <form class="card login-card stack" data-form="login" novalidate>
+      <div><h2>Welcome back</h2><p class="note">Log in to see ${doc ? 'your patients' : 'your vitals'}.</p></div>
+      <div class="seg" role="group" aria-label="Log in as"><button type="button" data-act="login-role" data-v="patient" aria-pressed="${!doc}">Patient</button><button type="button" data-act="login-role" data-v="doctor" aria-pressed="${doc}">Doctor</button></div>
+      <label class="field">Email<input type="text" inputmode="email" id="login-email" autocomplete="username" value="${doc ? 'dr.okafor@example.com' : 'sam.rivera@example.com'}"></label>
+      <label class="field">Password<input type="password" id="login-pass" autocomplete="current-password" value="demo-password"></label>
+      <div><button type="button" class="link" data-act="preview" data-v="Password reset isn't active in this demo.">Forgot password?</button></div>
+      <p class="error" id="login-error" role="alert" hidden></p>
+      <button class="btn fill wide">Log in</button>
+      <div class="divider">New to NearBeat?</div>
+      <button type="button" class="btn wide" data-act="preview" data-v="Creating an account isn't active in this demo.">Create an account</button>
+      <p class="note">Demo only. Any email and password work, and nothing is stored.</p>
+    </form></section>`;
+}
 function render(){
+  if(UI.route === 'login'){
+    charts = [];
+    document.body.classList.add('is-login');
+    $('#top').innerHTML = ''; $('#side').innerHTML = ''; $('#tabs').innerHTML = '';
+    $('#main').innerHTML = loginView();
+    return;
+  }
+  document.body.classList.remove('is-login');
   if(UI.route === 'patient-home' && S.patientNews){ S.patientNews = false; save(); }
   charts = [];
   const id = personOf(UI.route);
@@ -633,6 +677,10 @@ let toastTimer;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, 3200); }
 
 function show(route){
+  if(!UI.authed && route !== 'login'){
+    route = 'login';
+    try{ if(location.hash !== '#login') location.hash = 'login'; }catch(e){}
+  }
   if(route !== UI.route){
     UI.reach = ''; UI.table = false;
     if(route === 'patient-check-in') UI.draft = null;
@@ -666,7 +714,10 @@ function toggleLow(){
 
 const ACT = {
   role:v => go(v.v === 'doctor' ? 'doctor-patients' : 'patient-home'),
-  menu:() => { UI.menu = !UI.menu; UI.armed = false; chrome(); },
+  menu:() => { UI.menu = UI.menu === 'demo' ? '' : 'demo'; UI.armed = false; chrome(); },
+  account:() => { UI.menu = UI.menu === 'account' ? '' : 'account'; UI.armed = false; chrome(); },
+  'login-role':v => { UI.loginRole = v.v; render(); },
+  logout:() => { UI.authed = false; UI.menu = ''; go('login'); toast('Logged out'); },
   low:toggleLow,
   reset:() => {
     if(!UI.armed){ UI.armed = true; chrome(); return; }
@@ -710,7 +761,7 @@ const ACT = {
 };
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-go],[data-act]');
-  if(UI.menu && !e.target.closest('.menu') && !(t && t.dataset.act === 'menu') && e.target.isConnected){ UI.menu = false; UI.armed = false; chrome(); }
+  if(UI.menu && !e.target.closest('.menu') && !(t && (t.dataset.act === 'menu' || t.dataset.act === 'account')) && e.target.isConnected){ UI.menu = ''; UI.armed = false; chrome(); }
   if(e.target.hasAttribute && e.target.hasAttribute('data-overlay')){ ACT.close(); return; }
   if(!t || t.disabled) return;
   if(t.dataset.go) go(t.dataset.go);
@@ -719,7 +770,15 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if(e.target.dataset.draft && UI.draft) UI.draft[e.target.dataset.draft] = e.target.value; });
 document.addEventListener('submit', e => {
   e.preventDefault();
-  const f = e.target, kind = f.dataset.form, text = f.elements.text.value.trim();
+  const f = e.target, kind = f.dataset.form;
+  if(kind === 'login'){
+    const mail = $('#login-email').value.trim(), pass = $('#login-pass').value, err = $('#login-error');
+    if(!mail.includes('@') || !pass){ err.textContent = !mail.includes('@') ? 'Enter a valid email address.' : 'Enter your password.'; err.hidden = false; return; }
+    const doc = UI.loginRole === 'doctor';
+    UI.authed = true; go(doc ? 'doctor-patients' : 'patient-home'); toast(doc ? 'Welcome, Dr. Okafor' : 'Welcome back, Sam');
+    return;
+  }
+  const text = f.elements.text.value.trim();
   if(!text){ toast(kind === 'assistant' ? 'Type a question first.' : kind === 'preview-msg' ? 'Type a message first.' : 'Enter a condition name first.'); return; }
   if(kind === 'assistant'){
     UI.chat.push({me:true, text}, {me:false, text:'This preview only answers the three suggested questions. Pick one above.'}); render();
@@ -745,8 +804,7 @@ setInterval(() => {
   if(el) el.textContent = S.vitals.hr;
 }, 2400);
 
-const start = location.hash.slice(1);
-UI.route = valid(start) ? start : 'patient-home';
+try{ if(location.hash !== '#login') location.hash = 'login'; }catch(e){}
 render();
 })();
 </script>
