@@ -1,20 +1,21 @@
 <title>NearBeat</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap">
 <style>
 /* Layout: header with role switch, side rail on desktop, bottom tabs on phones. One light "Moss" look by choice. */
 :root{
-  --paper:#F3EFE2; --card:#FBF9F0; --ink:#26361F; --soft:#59654F;
-  --moss:#4F6B3F; --moss-deep:#3C5430; --moss-ink:#F6F2E4;
+  --paper:#F5F2E8; --card:#FFFEF9; --ink:#16210F; --soft:#38432D;
+  --moss:#2F5424; --moss-deep:#213D19; --moss-ink:#FFFFFF;
+  --good:#1C6B2A; --good-bg:#D6F0D2; --good-ink:#0D4517; --info-bg:#E0E8F5; --info-ink:#173A6B;
   --sage:#DDE5C8; --clay:#F2D9C4; --terra:#A6522C; --terra-deep:#8B4221; --terra-ink:#FFF8F0;
-  --line:rgba(38,54,31,.13); --warn-bg:#F7E3AE; --warn-ink:#5C4300; --crit:#A3261B; --crit-bg:#F7D5CC; --crit-ink:#6E150D;
-  --chart-a:#4F7F1F; --chart-b:#8E4E9E;
+  --line:rgba(22,33,15,.3); --crit:#A81F14; --crit-bg:#FBD8D0; --crit-ink:#6B0F08;
+  --chart-a:#1F5A99; --chart-b:#8E4E9E;
   --display:'Fraunces',Georgia,serif; --body:'Figtree',system-ui,-apple-system,sans-serif;
   --leaf:28px 14px 28px 14px; --leaf-alt:14px 28px 14px 28px;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--body)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--body)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--paper)}
 h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;line-height:1.2;text-wrap:balance}
 h1{font-size:clamp(25px,4vw,34px)} h2{font-size:19px} h3{font-size:16px}
@@ -182,6 +183,78 @@ dt{color:var(--soft)} dd{margin:0;font-weight:500;text-align:right}
 @keyframes pop{from{transform:scale(.4)}70%{transform:scale(1.08)}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:60;background:var(--ink);color:var(--moss-ink);border-radius:999px;padding:10px 20px;font-weight:500;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 
+/* readability: larger text, stronger contrast, clear good / not good colours */
+strong{font-weight:700}
+.backdrop i{opacity:.28!important}
+.note,.menu p,.ends,.divider,.msg small,.stone .st{font-size:14.5px}
+.chip,.tip,.mini{font-size:14px}
+.pill,.legend,table,.btn.small,.seg button{font-size:15px}
+.stone .label{font-size:15.5px}
+.chart text{font-size:13px}
+.chip{background:#ECE7D8;color:var(--ink)}
+.chip.good{background:var(--good-bg);color:var(--good-ink)}
+.chip.info,.chip.new{background:var(--info-bg);color:var(--info-ink)}
+.chip.crit{background:var(--crit-bg);color:var(--crit-ink)}
+.chip.urgent{background:var(--crit);color:#fff}
+.btn.terra,.btn.terra:hover{background:var(--moss-deep);border-color:var(--moss-deep);color:#fff}
+.link{color:var(--moss-deep)}
+.card.bad{background:var(--crit-bg);color:var(--crit-ink);border:2px solid var(--crit)}
+.person.bad{border:2px solid var(--crit)}
+.pebble{background:var(--good)}
+.pebble::before{border-color:var(--good)}
+.pebble.bad{background:var(--crit)}
+.pebble.bad::before{border-color:var(--crit)}
+.pebble.idle,.pebble.searching{background:transparent;color:var(--ink)}
+.pebble.searching{background:var(--info-bg)}
+.stone,.stone:nth-child(2),.stone:nth-child(3){background:var(--good-bg);color:var(--good-ink);border:2px solid var(--good)}
+.stone.low,.stone.low:nth-child(2),.stone.low:nth-child(3){background:var(--crit-bg);color:var(--crit-ink);border:2px solid var(--crit);outline:0}
+.stone .st{display:flex;align-items:center;gap:5px;font-weight:700}
+.stone .st svg.i{width:16px;height:16px;stroke-width:2.6}
+.roles button{white-space:nowrap}
+@media (max-width:760px){.roles button{padding-inline:8px}}
+.pill.good{background:var(--good-bg);color:var(--good-ink);border-color:var(--good)}
+.pill.low{border-width:2px;font-weight:700}
+.scale button[aria-pressed="true"]{background:var(--good);border-color:var(--good)}
+.scale button.lowv[aria-pressed="true"]{background:var(--crit);border-color:var(--crit)}
+.key.dash{background:repeating-linear-gradient(90deg,var(--chart-b) 0 5px,transparent 5px 8px)!important}
+
+/* read aloud */
+.caption{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:55;width:min(680px,calc(100vw - 24px));max-height:40vh;overflow:auto;background:var(--ink);color:#fff;border-radius:22px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start;font-size:18px}
+.caption p{flex:1;min-width:0}
+.caption .btn{border-color:#fff;color:#fff;flex:none}
+body.is-saying .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 76px)}
+body.is-saying main{padding-bottom:180px}
+
+/* Easy view: one task per screen, very large targets */
+body.is-easy .side,body.is-easy .tabs{display:none}
+body.is-easy .shell{grid-template-columns:minmax(0,1fr);max-width:760px;padding-block:24px 56px;font-size:21px}
+.easy{display:grid;gap:18px}
+.easy h1{font-size:clamp(34px,8vw,46px)}
+.easy .lead{font-size:23px}
+.huge{display:flex;align-items:center;gap:18px;width:100%;min-height:92px;padding:18px 24px;text-align:left;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:30px 18px 30px 18px;font:700 25px/1.25 var(--body)}
+.huge:hover{background:var(--info-bg)}
+.huge svg.i{width:40px;height:40px;stroke-width:2.2}
+.huge.good{background:var(--good-bg);border-color:var(--good);color:var(--good-ink)}
+.huge.bad{background:var(--crit-bg);border-color:var(--crit);color:var(--crit-ink)}
+.huge.main{background:var(--moss-deep);border-color:var(--moss-deep);color:#fff;justify-content:center;text-align:center}
+.huge.mic{border-style:dashed}
+.easy-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.easy-back{justify-self:start;min-height:64px;width:auto;font-size:21px;padding:10px 24px}
+.status{display:grid;justify-items:center;text-align:center;gap:6px;padding:28px 18px;border-radius:44px 28px 52px 26px;border:4px solid var(--good);background:var(--good-bg);color:var(--good-ink)}
+.status.bad{border-color:var(--crit);background:var(--crit-bg);color:var(--crit-ink)}
+.status.plain{border-color:var(--ink);background:#fff;color:var(--ink)}
+.status svg.i{width:64px;height:64px;stroke-width:2.6}
+.status h2{font-size:34px}
+.reading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 22px;border-radius:24px;border:3px solid var(--good);background:var(--good-bg);color:var(--good-ink);font-size:23px;font-weight:700}
+.reading.bad{border-color:var(--crit);background:var(--crit-bg);color:var(--crit-ink)}
+.voice{display:grid;gap:14px;padding:18px;border-radius:28px;border:3px dashed var(--ink);background:#fff;font-size:23px}
+.voice>svg.i{width:48px;height:48px;justify-self:center;animation:thump 1s ease-in-out infinite}
+.voice p{text-align:center}
+.easy .alert{font-size:21px}
+
+@media (max-width:980px){.top-in{flex-wrap:wrap;row-gap:9px;column-gap:9px}.roles{order:5;width:100%}.roles button{flex:1}.side{top:calc(env(safe-area-inset-top,0px) + 142px)}}
+@media (max-width:760px){.tabs button{font-size:13px}.listen-label{display:none}body.is-saying .caption{bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}body.is-easy .caption{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}body.is-easy .shell{padding-block:18px 40px}body.is-saying .toast{top:calc(env(safe-area-inset-top,0px) + 134px)}.huge{font-size:23px}}
+
 /* login */
 .top:empty{display:none}
 body.is-login .side,body.is-login .tabs{display:none}
@@ -227,6 +300,7 @@ body.is-login .shell{grid-template-columns:minmax(0,1fr);max-width:1100px;paddin
 <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 <div id="layer"></div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="caption" id="caption" role="region" aria-label="Spoken explanation" hidden></div>
 
 <script>
 (function(){
@@ -256,7 +330,10 @@ const ICONS = {
   back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
   pin:'<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
-  up:'<path d="m6 14 6-6 6 6"/>'
+  up:'<path d="m6 14 6-6 6 6"/>',
+  speaker:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>'
 };
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#4F6B3F" d="M22 2c10 1 17 8 16 18-1 11-9 19-20 18C8 37 1 30 2 20 3 9 12 1 22 2z"/><path fill="none" stroke="#F6F2E4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M8 21h7l3-8 5 15 3-7h6"/></svg>';
@@ -269,15 +346,15 @@ const clock = t => new Date(t).toLocaleTimeString('en-US', {hour:'numeric', minu
 const todayKey = new Date().toDateString();
 
 const VITALS = {
-  hr:   {name:'Heart rate',   unit:'bpm',      icon:'heart', lo:60, hi:100, min:50, max:120, ticks:[60,80,100,120], dp:0},
-  spo2: {name:'Blood oxygen', unit:'%',        icon:'drop',  lo:95, hi:100, min:82, max:100, ticks:[85,90,95,100], dp:0},
+  hr:   {name:'Heart',        unit:'bpm',      icon:'heart', lo:60, hi:100, min:50, max:120, ticks:[60,80,100,120], dp:0},
+  spo2: {name:'Oxygen',       unit:'%',        icon:'drop',  lo:95, hi:100, min:82, max:100, ticks:[85,90,95,100], dp:0},
   temp: {name:'Temperature',  unit:'°F',  icon:'temp',  lo:97, hi:99,  min:96, max:101, ticks:[96,98,100], dp:1},
-  resp: {name:'Breathing',    unit:'per min',  icon:'wind',  lo:12, hi:20,  min:8,  max:28,  ticks:[10,15,20,25], dp:0},
+  resp: {name:'Breathing',    unit:'a minute', icon:'wind',  lo:12, hi:20,  min:8,  max:28,  ticks:[10,15,20,25], dp:0},
   sleep:{name:'Sleep',        unit:'hours',    icon:'moon',  lo:7,  hi:9,   min:3,  max:10,  ticks:[4,6,8,10], dp:1}
 };
 const fmt = (k, v) => v.toFixed(VITALS[k].dp);
 const withUnit = (k, v) => fmt(k, v) + (k === 'spo2' || k === 'temp' ? '' : ' ') + VITALS[k].unit;
-const outOf = (k, v) => v < VITALS[k].lo ? 'Below usual' : v > VITALS[k].hi ? 'Above usual' : 'In usual range';
+const outOf = (k, v) => v < VITALS[k].lo ? 'Too low' : v > VITALS[k].hi ? 'Too high' : 'Good';
 
 const PEOPLE = {
   sam:{name:'Sam Rivera', initials:'SR', age:54, weight:'178 lb', height:'5 ft 9 in', conditions:'Mild asthma, high blood pressure',
@@ -313,12 +390,14 @@ let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
 const NAV = {
-  patient:[['patient-home','Home','home'],['patient-check-in','Check-in','journal'],['patient-trends','Trends','chart'],['patient-messages','Messages','chat'],['patient-assistant','Assistant','leaf'],['patient-profile','Profile','user']],
-  doctor:[['doctor-patients','Patients','users'],['doctor-messages','Messages','chat'],['doctor-feedback','Feedback','bulb']]
+  patient:[['patient-home','Home','home'],['patient-check-in','Check-in','journal'],['patient-trends','Trends','chart'],['patient-messages','Messages','chat'],['patient-assistant','Companion','leaf','Care companion'],['patient-profile','Profile','user']],
+  doctor:[['doctor-patients','Patients','users'],['doctor-messages','Messages','chat'],['doctor-feedback','Feedback','bulb']],
+  easy:[]
 };
-const roleOf = r => r.startsWith('doctor') ? 'doctor' : 'patient';
+const EASY = ['easy-home','easy-health','easy-feel','easy-medicine','easy-saved','easy-send','easy-sent','easy-help'];
+const roleOf = r => r.startsWith('doctor') ? 'doctor' : r.startsWith('easy') ? 'easy' : 'patient';
 const personOf = r => { const m = r.match(/^doctor-patient-(\w+)$/); return m && PEOPLE[m[1]] ? m[1] : null; };
-const valid = r => r === 'login' || NAV.patient.concat(NAV.doctor).some(n => n[0] === r) || !!personOf(r);
+const valid = r => r === 'login' || EASY.includes(r) || NAV.patient.concat(NAV.doctor).some(n => n[0] === r) || !!personOf(r);
 
 /* ---------- derived ---------- */
 const newAlerts = () => S.alerts.filter(a => a.status === 'new');
@@ -343,13 +422,13 @@ function sharedSeries(id){
 const lastOf = a => { for(let i = a.length - 1; i >= 0; i--) if(a[i] != null) return a[i]; return null; };
 function statusOf(id){
   if(id === 'sam'){
-    if(newAlerts().length) return ['crit','alert','Urgent alert',0];
-    if(unreviewed().some(r => isLowCheck(r.checkin))) return ['warn','alert','Needs review',1];
-    if(unreviewed().length) return ['new','send','New report',2];
-    return ['','check','Stable',4];
+    if(newAlerts().length) return ['urgent','alert','Urgent',0];
+    if(unreviewed().some(r => isLowCheck(r.checkin))) return ['crit','alert','Not stable',1];
+    if(unreviewed().length) return ['info','send','New report',2];
+    return ['good','check','Stable',4];
   }
-  if(id === 'priya') return ['warn','alert','Needs review',3];
-  return ['','check','Stable',4];
+  if(id === 'priya') return ['crit','alert','Not stable',3];
+  return ['good','check','Stable',4];
 }
 const chip = s => `<span class="chip ${s[0]}">${icon(s[1])}${s[2]}</span>`;
 
@@ -377,7 +456,7 @@ function draw(el){
   const x = j => L + j * (W - L - R) / (n - 1);
   const y = v => T + (H - T - B) * (1 - (Math.max(c.min, Math.min(c.max, v)) - c.min) / (c.max - c.min));
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
-  if(c.band) s += `<rect x="${L}" y="${y(c.band[1])}" width="${W-L-R}" height="${y(c.band[0]) - y(c.band[1])}" rx="6" fill="#DDE5C8" opacity=".6"/>`;
+  if(c.band) s += `<rect x="${L}" y="${y(c.band[1])}" width="${W-L-R}" height="${y(c.band[0]) - y(c.band[1])}" rx="6" fill="#D6F0D2" opacity=".85"/>`;
   c.ticks.forEach(t => s += `<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="rgba(38,54,31,.12)"/><text x="${L-7}" y="${y(t)+4}" text-anchor="end">${t}</text>`);
   [0, Math.round((n-1)/2), n-1].forEach((j, k) => s += `<text x="${x(j)}" y="${H-4}" text-anchor="${['start','middle','end'][k]}">${j === n-1 ? 'Today' : dayLabel(first+j)}</text>`);
   c.series.forEach(sr => {
@@ -385,12 +464,12 @@ function draw(el){
     sr.values.slice(first).forEach((v, j) => { if(v != null) pts.push([x(j), y(v), v]); });
     if(!pts.length) return;
     const path = smooth(pts);
-    s += `<path d="${path}" fill="none" stroke="${sr.color}" stroke-width="2.2" stroke-linecap="round"/>`;
+    s += `<path d="${path}" fill="none" stroke="${sr.color}" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="${sr.dash || 'none'}"/>`;
     const end = pts[pts.length-1];
     pts.forEach(p => {
-      const bad = c.band && (p[2] < c.band[0] || p[2] > c.band[1]);
-      if(bad) s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#A3261B" stroke="#FBF9F0" stroke-width="2"/>`;
-      else if(p === end) s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${sr.color}" stroke="#FBF9F0" stroke-width="2"/>`;
+      const bad = c.band ? (p[2] < c.band[0] || p[2] > c.band[1]) : p[2] < c.badBelow;
+      if(bad) s += `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#A81F14" stroke="#FFFEF9" stroke-width="2"/>`;
+      else if(p === end) s += `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${c.band ? '#1C6B2A' : sr.color}" stroke="#FFFEF9" stroke-width="2"/>`;
     });
   });
   s += `<g class="cross"></g></svg><div class="tip" hidden></div>`;
@@ -404,7 +483,7 @@ function draw(el){
     c.series.forEach(sr => {
       const v = sr.values[i];
       if(v != null) m += `<circle cx="${x(at)}" cy="${y(v)}" r="4.5" fill="${sr.color}" stroke="#FBF9F0" stroke-width="2"/>`;
-      h += `<br>${c.series.length > 1 ? `<span class="key" style="background:${sr.color === '#4F7F1F' ? '#A9D177' : '#DDA8EA'}"></span>${sr.name}: ` : ''}${v == null ? 'No entry' : c.fmt(v)}`;
+      h += `<br>${c.series.length > 1 ? `<span class="key" style="background:${sr.tip}"></span>${sr.name}: ` : ''}${v == null ? 'No entry' : c.fmt(v)}`;
     });
     g.innerHTML = m; tip.innerHTML = h; tip.hidden = false;
     const w = tip.offsetWidth;
@@ -419,16 +498,16 @@ function draw(el){
 const drawAll = () => document.querySelectorAll('[data-chart]').forEach(draw);
 
 function checkChart(d){
-  return `<div class="legend"><span><span class="key" style="background:var(--chart-a)"></span>How you feel</span><span><span class="key" style="background:var(--chart-b)"></span>How medication is working</span></div>` +
-    chartBox({height:200, days:UI.range, min:1, max:10, ticks:[1,4,7,10], fmt:v => v + ' out of 10', label:'Check-in scores from 1 to 10 over the last ' + UI.range + ' days',
-      series:[{name:'Feeling', color:'#4F7F1F', values:d.feel},{name:'Medication', color:'#8E4E9E', values:d.med}]});
+  return `<div class="legend"><span><span class="key" style="background:var(--chart-a)"></span>How you feel</span><span><span class="key dash"></span>Medicine helping</span><span>Red dot = <strong>low score</strong></span></div>` +
+    chartBox({height:200, days:UI.range, min:1, max:10, ticks:[1,4,7,10], badBelow:5, fmt:v => v + ' out of 10', label:'Check-in scores from 1 to 10 over the last ' + UI.range + ' days',
+      series:[{name:'Feeling', color:'#1F5A99', tip:'#9CC8FF', values:d.feel},{name:'Medicine', color:'#8E4E9E', tip:'#E3B3EE', dash:'7 5', values:d.med}]});
 }
 function vitalCharts(d){
   return `<div class="pairs">${Object.keys(VITALS).map((k, i) => {
     const m = VITALS[k], v = lastOf(d.vitals[k]);
-    return `<section class="card ${i % 2 ? 'alt' : ''}"><div class="row between"><h3>${m.name}</h3><span class="note">Latest ${withUnit(k, v)}</span></div>` +
-      chartBox({height:150, days:UI.range, min:m.min, max:m.max, ticks:m.ticks, band:[m.lo, m.hi], fmt:x => withUnit(k, x), label:`${m.name} over the last ${UI.range} days, latest ${withUnit(k, v)}`, series:[{name:m.name, color:'#4F7F1F', values:d.vitals[k]}]}) + `</section>`;
-  }).join('')}</div><p class="note">The shaded band is a typical adult range. Red dots fall outside it.</p>`;
+    return `<section class="card ${i % 2 ? 'alt' : ''}"><div class="row between"><h3>${m.name}</h3><span class="note">Now <strong>${withUnit(k, v)}</strong></span></div>` +
+      chartBox({height:150, days:UI.range, min:m.min, max:m.max, ticks:m.ticks, band:[m.lo, m.hi], fmt:x => withUnit(k, x), label:`${m.name} over the last ${UI.range} days, latest ${withUnit(k, v)}`, series:[{name:m.name, color:'#1F5A99', tip:'#9CC8FF', values:d.vitals[k]}]}) + `</section>`;
+  }).join('')}</div><p class="note"><strong>Green area = good.</strong> <strong>Red dot = not good.</strong></p>`;
 }
 function dataTable(d){
   const rows = [];
@@ -443,24 +522,25 @@ const rangeSeg = () => `<div class="seg" role="group" aria-label="Time range">${
 /* ---------- patient views ---------- */
 function patientAlert(){
   const a = S.alerts[0];
-  const reply = a && a.status === 'checkup' ? 'Dr. Okafor has seen this and asks you to book a checkup.' : a && a.status === 'seen' ? 'Dr. Okafor has seen this alert.' : '';
-  if(S.low) return `<div class="alert" role="alert">${icon('alert')}<div class="stack grow"><h2>Your blood oxygen is very low: ${S.vitals.spo2}%</h2><p>Stop what you're doing, sit upright and rest. You may need a checkup. NearBeat has alerted Dr. Okafor.</p><p><strong>If you're struggling to breathe or have chest pain, call emergency services now.</strong></p>${reply ? `<p>${icon('check')} ${reply}</p>` : ''}</div></div>`;
-  if(a && a.status === 'checkup') return `<div class="card clay row">${icon('clock')}<p class="grow">Dr. Okafor asks you to book a checkup after your low oxygen reading.</p><button class="btn small" data-go="patient-messages">Message</button></div>`;
+  const reply = a && a.status === 'checkup' ? 'Dr. Okafor wants you to <strong>book a visit</strong>.' : a && a.status === 'seen' ? 'Dr. Okafor has <strong>seen</strong> this.' : '';
+  if(S.low) return `<div class="alert" role="alert">${icon('alert')}<div class="stack grow"><h2>Your oxygen is very low: ${S.vitals.spo2}%</h2><p><strong>Stop. Sit up and rest.</strong> You may need to see a doctor. We told Dr. Okafor.</p><p><strong>Hard to breathe or chest pain? Call emergency help now.</strong></p>${reply ? `<p>${icon('check')} ${reply}</p>` : ''}</div></div>`;
+  if(a && a.status === 'checkup') return `<div class="card bad row">${icon('clock')}<p class="grow">Your oxygen was low. Dr. Okafor wants you to <strong>book a visit</strong>.</p>${roleOf(UI.route) === 'patient' ? '<button class="btn small" data-go="patient-messages">Message</button>' : ''}</div>`;
   return '';
 }
 function vitalsPanel(){
   if(!S.connected){
     const busy = UI.connecting;
-    return `<section class="card vitals"><div class="heart"><div class="pebble idle ${busy ? 'searching' : ''}" aria-live="polite">${icon('watch')}<h2>${busy || 'No wearable yet'}</h2>${busy ? '' : '<p class="note">Connect to see your vitals.</p>'}</div></div>
-      <button class="btn fill wide" data-act="connect" ${busy ? 'disabled' : ''}>${icon('watch')} ${busy ? 'Connecting…' : 'Connect wearable'}</button>
-      <p class="note" style="text-align:center">Demo connection. No real device is needed.</p></section>`;
+    return `<section class="card vitals"><div class="heart"><div class="pebble idle ${busy ? 'searching' : ''}" aria-live="polite">${icon('watch')}<h2>${busy || 'No watch yet'}</h2>${busy ? '' : '<p class="note">Connect to see your numbers.</p>'}</div></div>
+      <button class="btn fill wide" data-act="connect" ${busy ? 'disabled' : ''}>${icon('watch')} ${busy ? 'Connecting…' : 'Connect watch'}</button>
+      <p class="note" style="text-align:center">This is a demo. You do <strong>not</strong> need a real watch.</p></section>`;
   }
-  const v = S.vitals;
-  return `<section class="card vitals" aria-label="Current vitals">
-    <div class="row between"><h2>Right now</h2><span class="chip ${S.low ? 'crit' : ''}">${icon('watch')} NearBeat Band connected</span></div>
-    <div class="heart"><div class="pebble beating" style="--beat:${(60/v.hr).toFixed(2)}s">${icon('heart')}<div class="big" data-live="hr">${v.hr}</div><div>beats per minute</div></div></div>
+  const v = S.vitals, hrState = outOf('hr', v.hr);
+  return `<section class="card vitals" aria-label="Your health now">
+    <div class="row between"><h2>Your health now</h2><span class="chip ${S.low ? 'urgent' : 'good'}">${icon(S.low ? 'alert' : 'check')} ${S.low ? 'Not stable' : 'Stable'}</span></div>
+    <p class="note">Watch connected</p>
+    <div class="heart"><div class="pebble beating ${hrState === 'Good' ? '' : 'bad'}" style="--beat:${(60/v.hr).toFixed(2)}s">${icon('heart')}<div class="big" data-live="hr">${v.hr}</div><div>heart beats a minute</div><strong>${hrState}</strong></div></div>
     <div class="stones">${['spo2','temp','resp','sleep'].map(k => { const m = VITALS[k], st = outOf(k, v[k]);
-      return `<div class="stone ${k === 'spo2' && S.low ? 'low' : ''}"><div class="label">${icon(m.icon)}${k === 'sleep' ? 'Last night' : m.name}</div><div class="val"><span data-live="${k}">${fmt(k, v[k])}</span><small>${m.unit}</small></div><div class="st">${st}</div></div>`; }).join('')}</div>
+      return `<div class="stone ${st === 'Good' ? '' : 'low'}"><div class="label">${icon(m.icon)}${k === 'sleep' ? 'Last night' : m.name}</div><div class="val"><span data-live="${k}">${fmt(k, v[k])}</span><small>${m.unit}</small></div><div class="st">${icon(st === 'Good' ? 'check' : 'alert')}${st}</div></div>`; }).join('')}</div>
   </section>`;
 }
 function home(){
@@ -470,107 +550,212 @@ function home(){
   ${patientAlert()}
   <div class="cols">${vitalsPanel()}
     <div class="stack">
-      <section class="card clay stack"><h2>Send to your doctor</h2><p>Share today's readings and check-in with Dr. Okafor from home.</p>
+      <section class="card clay stack"><h2>Send to your doctor</h2><p><strong>Send today's numbers</strong> to Dr. Okafor from home.</p>
         <button class="btn terra wide" data-act="open-send">${icon('send')} Send to doctor</button>
-        ${r ? `<p class="row">${r.reviewed ? `<span class="chip">${icon('check')}Reviewed</span><span>Dr. Okafor reviewed your ${clock(r.at)} report.</span>` : `<span class="chip new">${icon('clock')}Sent ${clock(r.at)}</span><span>Waiting for review.</span>`}</p>` : ''}
+        ${r ? `<p class="row">${r.reviewed ? `<span class="chip good">${icon('check')}Seen</span><span>Dr. Okafor <strong>saw</strong> your ${clock(r.at)} report.</span>` : `<span class="chip info">${icon('clock')}Sent ${clock(r.at)}</span><span>Dr. Okafor has <strong>not looked yet</strong>.</span>`}</p>` : ''}
       </section>
-      <section class="card alt stack">${c ? `<h2>Today's check-in</h2><div class="pills"><span class="pill ${c.feel <= 4 ? 'low' : ''}">Feeling ${c.feel}/10</span><span class="pill ${c.med <= 4 ? 'low' : ''}">Medication ${c.med}/10</span></div>${lowPrompt()}<div class="row"><button class="btn small" data-go="patient-check-in">Change answers</button><button class="btn small" data-go="patient-trends">See progress</button></div>` : `<h2>How are you today?</h2><p>Two quick ratings help your doctor see whether your medication needs adjusting.</p><div><button class="btn fill" data-go="patient-check-in">${icon('journal')} Start check-in</button></div>`}</section>
-      <section class="card sage row">${icon('leaf')}<p class="grow">Have a question about your readings?</p><button class="btn small" data-go="patient-assistant">Ask the assistant</button></section>
+      <section class="card alt stack">${c ? `<h2>Today's check-in</h2><div class="pills"><span class="pill ${c.feel <= 4 ? 'low' : 'good'}">Feeling ${c.feel}/10</span><span class="pill ${c.med <= 4 ? 'low' : 'good'}">Medicine ${c.med}/10</span></div>${lowPrompt()}<div class="row"><button class="btn small" data-go="patient-check-in">Change answers</button><button class="btn small" data-go="patient-trends">See progress</button></div>` : `<h2>How are you today?</h2><p>Answer <strong>two questions</strong>. It helps your doctor check your medicine.</p><div><button class="btn fill" data-go="patient-check-in">${icon('journal')} Start check-in</button></div>`}</section>
+      <section class="card sage row">${icon('leaf')}<p class="grow">Have a question? Ask your <strong>care companion</strong>.</p><button class="btn small" data-go="patient-assistant">Ask</button></section>
     </div></div>`;
 }
 function lowPrompt(){
   const c = S.checkin;
   if(!isLowCheck(c) || S.reports.some(r => r.checkin && r.checkin.id === c.id)) return '';
-  return `<p><strong>One of today's scores is low.</strong> Send it to Dr. Okafor so they can review it. <button class="link" data-act="open-send">Send now</button></p>`;
+  return `<p><strong>One score is low today.</strong> Send it to Dr. Okafor. <button class="link" data-act="open-send">Send now</button></p>`;
 }
 const SYMPTOMS = ['Dizziness','Short of breath','Headache','Tiredness','Cough','Nausea'];
 const newDraft = () => S.checkin ? {...S.checkin, symptoms:S.checkin.symptoms.slice()} : {feel:0, med:0, symptoms:[], note:''};
 function checkIn(){
   if(!UI.draft) UI.draft = newDraft();
   const d = UI.draft;
-  const scale = (key, q, lo, hi) => `<fieldset class="card ${key === 'med' ? 'alt' : ''}"><legend>${q}</legend><div class="scale">${Array.from({length:10}, (_, i) => `<button type="button" data-act="score" data-key="${key}" data-v="${i+1}" aria-pressed="${d[key] === i+1}">${i+1}</button>`).join('')}</div><div class="ends"><span>1 = ${lo}</span><span>10 = ${hi}</span></div></fieldset>`;
-  return `<div class="head"><div><h1>Daily check-in</h1><p>Answer for today. It takes under a minute.</p></div></div>
+  const scale = (key, q, lo, hi) => `<fieldset class="card ${key === 'med' ? 'alt' : ''}"><legend>${q}</legend><div class="scale">${Array.from({length:10}, (_, i) => `<button type="button" class="${i < 4 ? 'lowv' : ''}" data-act="score" data-key="${key}" data-v="${i+1}" aria-pressed="${d[key] === i+1}">${i+1}</button>`).join('')}</div><div class="ends"><span>1 = <strong>${lo}</strong></span><span>10 = <strong>${hi}</strong></span></div></fieldset>`;
+  return `<div class="head"><div><h1>Daily check-in</h1><p><strong>Two questions.</strong> Less than one minute.</p></div></div>
     ${patientAlert()}
-    ${scale('feel','How are you feeling overall?','very unwell','great')}
-    ${scale('med','How well is your medication working?','not at all','very well')}
-    <fieldset class="card"><legend>Any symptoms today?</legend><div class="chips">${SYMPTOMS.map(s => `<button type="button" class="pick" data-act="symptom" data-v="${s}" aria-pressed="${d.symptoms.includes(s)}">${s}</button>`).join('')}</div></fieldset>
-    <section class="card alt"><label class="field">Anything else to note? (optional)<textarea id="ck-note" data-draft="note" maxlength="300" placeholder="Felt a bit dizzy after my morning dose">${esc(d.note)}</textarea></label></section>
+    ${scale('feel','How do you <strong>feel</strong> today?','very bad','great')}
+    ${scale('med','Is your <strong>medicine</strong> helping?','not at all','a lot')}
+    <fieldset class="card"><legend>Do you have any of these?</legend><div class="chips">${SYMPTOMS.map(s => `<button type="button" class="pick" data-act="symptom" data-v="${s}" aria-pressed="${d.symptoms.includes(s)}">${s}</button>`).join('')}</div></fieldset>
+    <section class="card alt"><label class="field">Anything else? (you can skip this)<textarea id="ck-note" data-draft="note" maxlength="300" placeholder="I felt dizzy this morning">${esc(d.note)}</textarea></label></section>
     <p class="error" id="ck-error" role="alert" hidden></p>
     <div><button class="btn fill" data-act="save-checkin">${icon('check')} Save check-in</button></div>`;
 }
 function trends(){
   const d = patientSeries();
   const shown = S.connected ? d : {feel:d.feel, med:d.med};
-  return `<div class="head"><div><h1>Your progress</h1><p>Touch or hover a chart to read a day.</p></div><div class="row">${rangeSeg()}<button class="btn small" data-act="table" aria-pressed="${UI.table}">${UI.table ? 'Show charts' : 'Show as table'}</button></div></div>
+  return `<div class="head"><div><h1>Your progress</h1><p>Touch a chart to see one day.</p></div><div class="row">${rangeSeg()}<button class="btn small" data-act="table" aria-pressed="${UI.table}">${UI.table ? 'Show charts' : 'Show as table'}</button></div></div>
     ${patientAlert()}
-    ${isLowCheck(S.checkin) ? `<div class="card clay">${lowPrompt() || '<p>Your low score has been sent to Dr. Okafor.</p>'}</div>` : ''}
-    ${UI.table ? dataTable(shown) : `<section class="card"><div class="row between"><h2>Check-ins</h2>${S.checkin ? `<span class="chip">${icon('check')}Updated today</span>` : `<button class="btn small" data-go="patient-check-in">Add today's check-in</button>`}</div>${checkChart(d)}</section>
-    <h2>Vitals</h2>
-    ${S.connected ? vitalCharts(d) : `<div class="card sage row">${icon('watch')}<p class="grow">Connect your wearable to see vitals trends.</p><button class="btn fill small" data-go="patient-home">Go to connect</button></div>`}`}`;
+    ${isLowCheck(S.checkin) ? `<div class="card ${lowPrompt() ? 'bad' : ''}">${lowPrompt() || '<p>You <strong>sent</strong> your low score to Dr. Okafor.</p>'}</div>` : ''}
+    ${UI.table ? dataTable(shown) : `<section class="card"><div class="row between"><h2>Check-ins</h2>${S.checkin ? `<span class="chip good">${icon('check')}Done today</span>` : `<button class="btn small" data-go="patient-check-in">Add today's check-in</button>`}</div>${checkChart(d)}</section>
+    <h2>Your numbers</h2>
+    ${S.connected ? vitalCharts(d) : `<div class="card sage row">${icon('watch')}<p class="grow"><strong>Connect your watch</strong> to see your numbers.</p><button class="btn fill small" data-go="patient-home">Go to connect</button></div>`}`}`;
 }
-const DOCS = [['Dr. Lena Chen','Lung specialist','1.2 mi','LC'],['Dr. Mateo Ruiz','Internal medicine','2.4 mi','MR'],['Dr. Noor Haddad','Heart specialist','3.1 mi','NH'],['Dr. Evan Brooks','Family medicine','4.6 mi','EB']];
+const DOCS = [['Dr. Lena Chen','Lung doctor','1.2 mi','LC'],['Dr. Mateo Ruiz','General doctor','2.4 mi','MR'],['Dr. Noor Haddad','Heart doctor','3.1 mi','NH'],['Dr. Evan Brooks','Family doctor','4.6 mi','EB']];
 const bubble = (me, text, when) => `<div class="msg ${me ? 'me' : ''}">${text}${when ? `<small>${when}</small>` : ''}</div>`;
 const composer = (act, ph) => `<form class="composer" data-form="${act}"><input type="text" name="text" aria-label="${ph}" placeholder="${ph}" maxlength="200" autocomplete="off"><button class="btn fill" aria-label="Send">${icon('send')}</button></form>`;
 function messages(){
   const choice = (v, ic, t, s) => `<button class="choice" data-act="reach" data-v="${v}" aria-pressed="${UI.reach === v}">${icon(ic)}<strong>${t}</strong><span>${s}</span></button>`;
   let body = '';
-  if(UI.reach === 'mine') body = `<section class="card"><div class="row"><span class="avatar">AO</span><div class="grow"><h3>Dr. Amara Okafor</h3><p class="note">Usually replies within a day</p></div></div><div class="thread" style="margin-top:14px">${bubble(false,'Morning, Sam. How has the new dose been?','Tuesday')}${bubble(true,'Better. Less dizzy than last week.','Tuesday')}${bubble(false,"Good to hear. Keep up the daily check-ins and send me a report this week.",'Tuesday')}</div>${composer('preview-msg','Write a message')}</section>`;
-  if(UI.reach === 'near') body = `<div class="stack">${DOCS.map(d => `<div class="person"><span class="avatar">${d[3]}</span><span class="who"><strong>${d[0]}</strong>${d[1]}</span><span class="chip">${icon('pin')}${d[2]}</span><button class="btn small" data-act="preview" data-v="Messaging a nearby doctor isn't active in this demo.">Message</button></div>`).join('')}</div>`;
-  return `<div class="head"><div><h1>Who do you want to reach?</h1><p>You choose each time.</p></div><span class="chip new">Preview screen</span></div>
+  if(UI.reach === 'mine') body = `<section class="card"><div class="row"><span class="avatar">AO</span><div class="grow"><h3>Dr. Amara Okafor</h3><p class="note">Answers within one day</p></div></div><div class="thread" style="margin-top:14px">${bubble(false,'Morning, Sam. How is the new dose?','Tuesday')}${bubble(true,'Better. I am less dizzy.','Tuesday')}${bubble(false,"Good. Keep doing your daily check-ins. <strong>Send me a report this week.</strong>",'Tuesday')}</div>${composer('preview-msg','Write a message')}</section>`;
+  if(UI.reach === 'near') body = `<div class="stack">${DOCS.map(d => `<div class="person"><span class="avatar">${d[3]}</span><span class="who"><strong>${d[0]}</strong>${d[1]}</span><span class="chip">${icon('pin')}${d[2]}</span><button class="btn small" data-act="preview" data-v="Messaging a nearby doctor does not work in this demo.">Message</button></div>`).join('')}</div>`;
+  return `<div class="head"><div><h1>Who do you want to talk to?</h1><p>Pick <strong>one</strong> each time.</p></div><span class="chip new">Preview screen</span></div>
     ${patientAlert()}
-    <div class="pairs">${choice('mine','user','My doctor','Dr. Okafor, who already knows your history.')}${choice('near','pin','Nearby network','4 doctors within 5 miles who can take new questions.')}</div>${body}`;
+    <div class="pairs">${choice('mine','user','My doctor','Dr. Okafor <strong>knows you</strong>.')}${choice('near','pin','Doctors nearby','4 doctors within 5 miles can help.')}</div>${body}`;
 }
-const ASKS = ['Any tips for my breathing?','How have I been doing lately?','What should I tell my doctor?'];
+const ASKS = ['Help me with my breathing','How am I doing?','What should I tell my doctor?'];
 function answer(i){
   const d = patientSeries(), p = PEOPLE.sam;
-  if(i === 0) return S.low ? `Your oxygen reads ${S.vitals.spo2}% right now, which is very low. Sit upright, rest, and follow your asthma plan. If you're struggling to breathe, have chest pain, or don't improve, call emergency services now.` : 'You have mild asthma on file. Keep your inhaler close and note what sets symptoms off. Slow breathing can help: in through your nose for 4 counts, out through pursed lips for 6. If breathing gets hard or your inhaler is not helping, get medical help right away.';
-  if(i === 1) return `Over two weeks your "how you feel" score went from ${p.feel[0]} to ${lastOf(d.feel)}, and your medication score went from ${p.med[0]} to ${lastOf(d.med)}.${S.connected ? ` Your oxygen is ${S.vitals.spo2}% and your heart rate is ${S.vitals.hr} bpm.` : ''}`;
-  return `Share your latest check-in${S.connected ? " and today's readings" : ''}, how the morning Lisinopril has felt, and any symptoms such as dizziness or cough. You can send all of it from Home.`;
+  if(i === 0) return S.low ? `Your oxygen is <strong>${S.vitals.spo2}%</strong>. That is very low. <strong>Sit up and rest.</strong> Follow your asthma plan. <strong>Hard to breathe or chest pain? Call emergency help now.</strong>` : 'You have mild asthma. <strong>Keep your inhaler close.</strong> Breathe in through your nose and count to 4. Breathe out slowly through your mouth and count to 6. <strong>If it gets hard to breathe, get help right away.</strong>';
+  if(i === 1) return `Two weeks ago you felt <strong>${p.feel[0]} out of 10</strong>. Now it is <strong>${lastOf(d.feel)} out of 10</strong>. Your medicine score went from ${p.med[0]} to <strong>${lastOf(d.med)}</strong>.${S.connected ? ` Your oxygen is <strong>${S.vitals.spo2}%</strong>. Your heart rate is <strong>${S.vitals.hr}</strong>.` : ''}`;
+  return 'Tell your doctor <strong>how you feel today</strong>. Say if your morning <strong>Lisinopril</strong> makes you dizzy. Say if you cough more. You can send this from Home.';
 }
 function assistant(){
-  return `<div class="head"><div><h1>Health assistant</h1><p>It knows your profile and recent readings.</p></div><span class="chip new">Preview: pre-written replies</span></div>
+  return `<div class="head"><div><h1>Care companion</h1><p>It knows your health info.</p></div><span class="chip new">Preview: ready-made answers</span></div>
     ${patientAlert()}
-    <section class="card"><div class="thread" aria-live="polite">${bubble(false,'Hi Sam. I can see you have mild asthma and high blood pressure. What would you like help with?')}${UI.chat.map(m => bubble(m.me, esc(m.text))).join('')}${UI.typing ? bubble(false,'Thinking…') : ''}</div>
+    <section class="card"><div class="thread" aria-live="polite">${bubble(false,'Hi Sam. You have <strong>mild asthma</strong> and <strong>high blood pressure</strong>. How can I help?')}${UI.chat.map(m => bubble(m.me, m.html || esc(m.text))).join('')}${UI.typing ? bubble(false,'Thinking…') : ''}</div>
     <div class="chips" style="margin-top:16px">${ASKS.map((q, i) => `<button class="pick" data-act="ask" data-v="${i}">${q}</button>`).join('')}</div>
     ${composer('assistant','Ask a question')}
-    <p class="note" style="margin-top:10px">General tips only. This is not a diagnosis and does not replace your doctor.</p></section>`;
+    <p class="note" style="margin-top:10px">Simple tips only. <strong>This is not a doctor.</strong></p></section>`;
 }
 function profile(){
   const p = PEOPLE.sam;
-  return `<div class="head"><div><h1>Profile and device</h1><p>What your care team sees about you.</p></div><span class="chip new">Preview screen</span></div>
+  return `<div class="head"><div><h1>Your profile</h1><p>What your doctor sees about you.</p></div><span class="chip new">Preview screen</span></div>
   ${patientAlert()}
   <div class="cols"><section class="card stack"><div class="row"><span class="avatar" style="width:60px;height:58px;font-size:18px">${p.initials}</span><div class="grow"><h2>${p.name}</h2><p class="note">Patient of Dr. Okafor</p></div></div>
-    <dl><dt>Age</dt><dd>${p.age}</dd><dt>Weight</dt><dd>${p.weight}</dd><dt>Height</dt><dd>${p.height}</dd><dt>Conditions</dt><dd>${p.conditions}</dd><dt>Medications</dt><dd>${p.meds.join('<br>')}</dd><dt>Emergency contact</dt><dd>Alex Rivera</dd></dl>
-    <div><button class="btn small" data-act="preview" data-v="Editing the profile isn't active in this demo.">Edit profile</button></div></section>
-  <div class="stack"><section class="card alt stack"><div class="row between"><h2>NearBeat Band</h2><span class="chip ${S.connected ? '' : 'warn'}">${icon(S.connected ? 'check' : 'watch')}${S.connected ? 'Connected' : 'Not connected'}</span></div>
-    ${S.connected ? `<div class="row between"><span>Battery</span><strong>82%</strong></div><div class="meter"><i style="width:82%"></i></div><div><button class="btn small" data-act="disconnect">Disconnect</button></div>` : `<div><button class="btn fill" data-act="connect" ${UI.connecting ? 'disabled' : ''}>${icon('watch')} ${UI.connecting || 'Connect wearable'}</button></div>`}</section>
+    <dl><dt>Age</dt><dd>${p.age}</dd><dt>Weight</dt><dd>${p.weight}</dd><dt>Height</dt><dd>${p.height}</dd><dt>Conditions</dt><dd>${p.conditions}</dd><dt>Medicines</dt><dd>${p.meds.join('<br>')}</dd><dt><strong>Emergency contact</strong></dt><dd>Alex Rivera</dd></dl>
+    <div><button class="btn small" data-act="preview" data-v="Editing the profile does not work in this demo.">Edit profile</button></div></section>
+  <div class="stack"><section class="card alt stack"><div class="row between"><h2>NearBeat Band</h2><span class="chip ${S.connected ? 'good' : 'info'}">${icon(S.connected ? 'check' : 'watch')}${S.connected ? 'Connected' : 'Not connected'}</span></div>
+    ${S.connected ? `<div class="row between"><span>Battery</span><strong>82%</strong></div><div class="meter"><i style="width:82%"></i></div><div><button class="btn small" data-act="disconnect">Disconnect</button></div>` : `<div><button class="btn fill" data-act="connect" ${UI.connecting ? 'disabled' : ''}>${icon('watch')} ${UI.connecting || 'Connect watch'}</button></div>`}</section>
     <section class="card sage stack"><h2>Wireless charging dock</h2>
-    <svg viewBox="0 0 240 130" role="img" aria-label="The band resting on a pebble-shaped charging dock" style="width:100%;max-width:300px;justify-self:center"><path fill="#4F6B3F" d="M40 98c4-18 38-26 84-26 48 0 82 10 78 28-3 16-40 22-82 22-48 0-83-8-80-24z"/><path fill="#26361F" d="M92 84c-18 0-26-4-24-10l16-6zm56 0c18 0 26-4 24-10l-16-6z"/><rect x="82" y="34" width="76" height="52" rx="24" fill="#26361F"/><rect x="89" y="40" width="62" height="40" rx="19" fill="#F6F2E4"/><path fill="#A6522C" d="M123 46 110 62h9l-3 13 14-18h-9z"/><path fill="none" stroke="#A6522C" stroke-width="3" stroke-linecap="round" d="M64 40c-8 10-8 28 0 38M48 30c-14 18-14 42 0 58M176 40c8 10 8 28 0 38M192 30c14 18 14 42 0 58"/></svg>
-    <p>Set the band on the dock to charge. A full charge is planned to take about 90 minutes.</p></section></div></div>`;
+    <svg viewBox="0 0 240 130" role="img" aria-label="The watch resting on a pebble-shaped charging dock" style="width:100%;max-width:300px;justify-self:center"><path fill="#2F5424" d="M40 98c4-18 38-26 84-26 48 0 82 10 78 28-3 16-40 22-82 22-48 0-83-8-80-24z"/><path fill="#16210F" d="M92 84c-18 0-26-4-24-10l16-6zm56 0c18 0 26-4 24-10l-16-6z"/><rect x="82" y="34" width="76" height="52" rx="24" fill="#16210F"/><rect x="89" y="40" width="62" height="40" rx="19" fill="#F6F2E4"/><path fill="#A6522C" d="M123 46 110 62h9l-3 13 14-18h-9z"/><path fill="none" stroke="#A6522C" stroke-width="3" stroke-linecap="round" d="M64 40c-8 10-8 28 0 38M48 30c-14 18-14 42 0 58M176 40c8 10 8 28 0 38M192 30c14 18 14 42 0 58"/></svg>
+    <p><strong>Put the watch on the dock</strong> to charge. It takes about 90 minutes.</p></section></div></div>`;
+}
+
+/* ---------- Easy view: one task on each screen ---------- */
+const easyBack = () => `<button class="huge easy-back" data-go="easy-home">${icon('back')} Back</button>`;
+const easyWrap = (body, back = true) => `<div class="easy">${back ? easyBack() : ''}${patientAlert()}${body}<button class="huge" data-act="listen">${icon('speaker')} Read this to me</button></div>`;
+const VOICE = {feel:['Good','Good, Okay, or Bad'], med:['Yes','Yes, A little, or No'], help:['How am I doing?','your question']};
+function voiceBox(kind){
+  if(UI.voice === 'listening') return `<div class="voice" role="status">${icon('mic')}<p><strong>Listening…</strong><br>Say ${VOICE[kind][1]}.</p></div>`;
+  if(UI.voice === 'heard') return `<div class="voice" role="status"><p>I heard <strong>“${VOICE[kind][0]}”</strong>.<br>Is that right?</p><div class="easy-two"><button class="huge good" data-act="voice-yes" data-v="${kind}">${icon('check')} Yes</button><button class="huge bad" data-act="voice-no">${icon('x')} No</button></div></div>`;
+  return `<button class="huge mic" data-act="voice" data-v="${kind}">${icon('mic')} Say it out loud</button><p class="note">Demo only. The microphone is not used.</p>`;
+}
+function easyHome(){
+  const r = S.reports[0];
+  return easyWrap(`<h1>Hi Sam.</h1><p class="lead">Pick <strong>one</strong> thing.</p>
+    ${r && r.reviewed ? `<p class="reading">Dr. Okafor saw your report.</p>` : ''}
+    <button class="huge" data-go="easy-health">${icon('heart')} Check my health</button>
+    <button class="huge" data-go="easy-feel">${icon('journal')} Say how I feel</button>
+    <button class="huge" data-go="easy-send">${icon('send')} Send to my doctor</button>
+    <button class="huge" data-go="easy-help">${icon('leaf')} Care companion</button>`, false);
+}
+function easyHealth(){
+  if(!S.connected) return easyWrap(`<h1>Your health</h1><div class="status plain" aria-live="polite">${icon('watch')}<h2>${UI.connecting || 'No watch yet'}</h2></div>
+    <button class="huge main" data-act="connect" ${UI.connecting ? 'disabled' : ''}>${UI.connecting ? 'Connecting…' : 'Connect my watch'}</button>`);
+  const v = S.vitals;
+  const row = (k, label, unit) => { const st = outOf(k, v[k]); return `<div class="reading ${st === 'Good' ? '' : 'bad'}"><span>${label} <span ${k === 'hr' ? 'data-live="hr"' : ''}>${fmt(k, v[k])}</span>${unit}</span><span>${st}</span></div>`; };
+  return easyWrap(`<h1>Your health</h1>
+    <div class="status ${S.low ? 'bad' : ''}">${icon(S.low ? 'alert' : 'check')}<h2>${S.low ? 'Not OK' : 'You are OK'}</h2><p>${S.low ? '<strong>Sit down and rest.</strong>' : 'Your numbers are <strong>stable</strong>.'}</p></div>
+    ${row('hr','Heart','')}${row('spo2','Oxygen','%')}${row('temp','Temperature','°')}`);
+}
+function easyFeel(){
+  return easyWrap(`<p class="lead">Question 1 of 2</p><h1>How do you <strong>feel</strong> today?</h1>
+    <button class="huge good" data-act="pick" data-k="feel" data-v="9">${icon('check')} Good</button>
+    <button class="huge" data-act="pick" data-k="feel" data-v="6">Okay</button>
+    <button class="huge bad" data-act="pick" data-k="feel" data-v="3">${icon('x')} Bad</button>
+    ${voiceBox('feel')}`);
+}
+function easyMedicine(){
+  return easyWrap(`<p class="lead">Question 2 of 2</p><h1>Is your <strong>medicine</strong> helping?</h1>
+    <button class="huge good" data-act="pick" data-k="med" data-v="9">${icon('check')} Yes</button>
+    <button class="huge" data-act="pick" data-k="med" data-v="6">A little</button>
+    <button class="huge bad" data-act="pick" data-k="med" data-v="3">${icon('x')} No</button>
+    ${voiceBox('med')}`);
+}
+function easySaved(){
+  const low = isLowCheck(S.checkin);
+  return easyWrap(`<div class="status ${low ? 'bad' : ''}">${icon(low ? 'alert' : 'check')}<h2>Saved</h2><p>${low ? '<strong>Please tell your doctor.</strong>' : 'Thank you, Sam.'}</p></div>
+    <button class="huge main" data-go="easy-send">${icon('send')} Send to my doctor</button>`);
+}
+function easySend(){
+  if(!S.connected && !S.checkin) return easyWrap(`<h1>Nothing to send yet</h1><p class="lead">Do <strong>one</strong> of these first.</p>
+    <button class="huge" data-go="easy-health">${icon('heart')} Check my health</button><button class="huge" data-go="easy-feel">${icon('journal')} Say how I feel</button>`);
+  return easyWrap(`<h1>Send to <strong>Dr. Okafor</strong>?</h1>
+    <div class="status plain">${S.connected ? '<p>Your <strong>health numbers</strong></p>' : ''}${S.checkin ? '<p><strong>How you feel</strong> today</p>' : ''}</div>
+    <button class="huge main" data-act="easy-send">${icon('send')} Yes, send it</button>
+    <button class="huge" data-go="easy-home">No, go back</button>`);
+}
+function easySent(){
+  return easyWrap(`<div class="status">${icon('check')}<h2>Sent</h2><p>Dr. Okafor will <strong>look at it</strong>.</p></div>`);
+}
+function easyHelp(){
+  if(UI.easyAnswer != null) return easyWrap(`<h1>${ASKS[UI.easyAnswer]}</h1><div class="voice">${answer(UI.easyAnswer)}</div>
+    <button class="huge" data-act="easy-again">Ask something else</button>`);
+  return easyWrap(`<h1>What do you need?</h1>${ASKS.map((q, i) => `<button class="huge" data-act="easy-ask" data-v="${i}">${q}</button>`).join('')}${voiceBox('help')}`);
+}
+
+/* ---------- read aloud ---------- */
+const plain = h => h.replace(/<[^>]+>/g, '');
+function explain(){
+  const r = UI.route, v = S.vitals, c = S.checkin, d = patientSeries();
+  const warn = S.low && roleOf(r) !== 'doctor' && r !== 'login' ? `Warning. Your oxygen is very low, ${v.spo2} percent. Sit up and rest. If it is hard to breathe or your chest hurts, call emergency help now. ` : '';
+  const nums = S.connected ? `Your heart rate is ${v.hr}. Your oxygen is ${v.spo2} percent. Your temperature is ${fmt('temp', v.temp)} degrees. ${S.low ? 'Your numbers are not stable.' : 'Your numbers are stable.'} ` : 'Your watch is not connected yet. ';
+  const need = Object.keys(PEOPLE).filter(i => statusOf(i)[3] < 4).map(i => `${PEOPLE[i].name}, ${statusOf(i)[2]}`);
+  const id = personOf(r);
+  if(id){ const s = sharedSeries(id); return `This is the record for ${PEOPLE[id].name}. Status: ${statusOf(id)[2]}. Latest oxygen is ${lastOf(s.vitals.spo2)} percent. Latest heart rate is ${lastOf(s.vitals.hr)}. Feeling score is ${lastOf(s.feel)} out of 10.`; }
+  const text = {
+    'login':'Welcome to NearBeat. Choose Patient or Doctor, then press Log in. For big buttons and one step at a time, press Open Easy view.',
+    'patient-home':`This is your home screen. ${nums}${S.connected ? 'To share this, press Send to doctor.' : 'Press Connect watch.'}`,
+    'patient-check-in':'This is your daily check-in. First, pick a number from 1 to 10 for how you feel. Then pick a number for how much your medicine helps. Then press Save check-in.',
+    'patient-trends':`This screen shows your progress. Your latest feeling score is ${lastOf(d.feel)} out of 10. Your latest medicine score is ${lastOf(d.med)} out of 10. In the charts, green means good and a red dot means not good.`,
+    'patient-messages':'This screen is for messages. Choose My doctor, or Doctors nearby.',
+    'patient-assistant':UI.chat.length && !UI.chat[UI.chat.length-1].me ? plain(UI.chat[UI.chat.length-1].html || UI.chat[UI.chat.length-1].text) : 'This is your care companion. Press a question to get a simple answer.',
+    'patient-profile':'This is your profile. It shows your age, weight, health conditions, medicines and your watch.',
+    'doctor-patients':need.length ? `${need.length} patients need you. ${need.join('. ')}.` : 'All your patients are stable.',
+    'doctor-messages':'This screen shows messages with your patients.',
+    'doctor-feedback':'This screen lets you tell the app makers what the watch should track next.',
+    'easy-home':'Hi Sam. Pick one thing. Check my health. Say how I feel. Send to my doctor. Or care companion.',
+    'easy-health':nums + (S.connected ? '' : 'Press Connect my watch.'),
+    'easy-feel':'Question 1. How do you feel today? Press Good, Okay, or Bad.',
+    'easy-medicine':'Question 2. Is your medicine helping? Press Yes, A little, or No.',
+    'easy-saved':isLowCheck(c) ? 'Saved. Please tell your doctor. Press Send to my doctor.' : 'Saved. Thank you.',
+    'easy-send':S.connected || c ? 'Send to Doctor Okafor? Press Yes, send it. Or press No, go back.' : 'There is nothing to send yet. Check your health or say how you feel first.',
+    'easy-sent':'Sent. Doctor Okafor will look at it.',
+    'easy-help':UI.easyAnswer != null ? plain(answer(UI.easyAnswer)) : 'What do you need? Press one question.'
+  }[r] || '';
+  return warn + text;
+}
+function listen(){
+  const text = explain(), box = $('#caption');
+  box.innerHTML = `${icon('speaker')}<p>${esc(text)}</p><button class="btn small" data-act="quiet">Stop</button>`;
+  box.hidden = false; document.body.classList.add('is-saying');
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = .92; speechSynthesis.speak(u); }catch(e){}
+}
+function quiet(){
+  $('#caption').hidden = true; document.body.classList.remove('is-saying');
+  try{ speechSynthesis.cancel(); }catch(e){}
 }
 
 /* ---------- doctor views ---------- */
 function doctorAlert(){
   const a = newAlerts()[0]; if(!a) return '';
-  return `<div class="alert" role="alert">${icon('alert')}<div class="stack grow"><h2>Sam Rivera: blood oxygen ${a.vitals.spo2}%</h2><p>Detected by the wearable at ${clock(a.at)}. Heart rate ${a.vitals.hr} bpm, breathing ${a.vitals.resp} per minute. Sam may need a checkup.</p><div class="row"><button class="btn fill small" data-act="alert" data-id="${a.id}" data-v="checkup">Ask Sam to book a checkup</button><button class="btn small" data-act="alert" data-id="${a.id}" data-v="seen">Mark as seen</button>${UI.route !== 'doctor-patient-sam' ? '<button class="btn small" data-go="doctor-patient-sam">Open record</button>' : ''}</div></div></div>`;
+  return `<div class="alert" role="alert">${icon('alert')}<div class="stack grow"><h2>Sam Rivera: oxygen very low, ${a.vitals.spo2}%</h2><p>The watch found this at ${clock(a.at)}. Heart ${a.vitals.hr} bpm. Breathing ${a.vitals.resp} a minute. <strong>Sam may need a visit.</strong></p><div class="row"><button class="btn fill small" data-act="alert" data-id="${a.id}" data-v="checkup">Ask Sam to book a visit</button><button class="btn small" data-act="alert" data-id="${a.id}" data-v="seen">Mark as seen</button>${UI.route !== 'doctor-patient-sam' ? '<button class="btn small" data-go="doctor-patient-sam">Open record</button>' : ''}</div></div></div>`;
 }
 function patients(){
   const ids = Object.keys(PEOPLE).sort((a, b) => statusOf(a)[3] - statusOf(b)[3]);
   const need = ids.filter(i => statusOf(i)[3] < 4).length;
-  return `<div class="head"><div><h1>Your patients</h1><p>${need ? `${need} of ${ids.length} need your attention.` : 'Everyone is stable.'}</p></div></div>
+  return `<div class="head"><div><h1>Your patients</h1><p>${need ? `<strong>${need} of ${ids.length}</strong> patients need you.` : 'Everyone is stable.'}</p></div></div>
   ${doctorAlert()}
   <div class="stack">${ids.map(id => { const p = PEOPLE[id], s = statusOf(id), d = sharedSeries(id);
     const r = id === 'sam' ? S.reports[0] : null;
-    const sub = id === 'sam' ? (r ? `Report received at ${clock(r.at)}` : 'No report yet today') : id === 'priya' ? 'Medication score 4 or lower this week' : 'No concerns this week';
-    return `<button class="person ${s[3] === 0 ? 'urgent' : ''}" data-go="doctor-patient-${id}"><span class="avatar">${p.initials}</span><span class="who"><strong>${p.name}</strong>${p.age} · ${p.conditions}<span class="note" style="display:block">${sub}</span></span><span class="mini"><span><b>${fmt('hr', lastOf(d.vitals.hr))}</b>bpm</span><span><b>${lastOf(d.vitals.spo2)}%</b>oxygen</span><span><b>${lastOf(d.feel)}/10</b>feeling</span></span>${chip(s)}</button>`; }).join('')}</div>`;
+    const sub = id === 'sam' ? (r ? `Report received at ${clock(r.at)}` : 'No report yet today') : id === 'priya' ? 'Medicine score was low this week' : 'All good this week';
+    return `<button class="person ${s[3] === 0 ? 'urgent' : s[0] === 'crit' ? 'bad' : ''}" data-go="doctor-patient-${id}"><span class="avatar">${p.initials}</span><span class="who"><strong>${p.name}</strong>${p.age} · ${p.conditions}<span class="note" style="display:block">${sub}</span></span><span class="mini"><span><b>${fmt('hr', lastOf(d.vitals.hr))}</b>bpm</span><span><b>${lastOf(d.vitals.spo2)}%</b>oxygen</span><span><b>${lastOf(d.feel)}/10</b>feeling</span></span>${chip(s)}</button>`; }).join('')}</div>`;
 }
 function reportCard(r){
   const c = r.checkin;
-  return `<article class="report"><div class="row between"><h3>Report at ${clock(r.at)}</h3>${r.reviewed ? `<span class="chip">${icon('check')}Reviewed</span>` : isLowCheck(c) ? chip(['warn','alert','Low score']) : chip(['new','send','New'])}</div>
-    ${r.vitals ? `<div class="pills">${Object.keys(VITALS).map(k => `<span class="pill ${k !== 'sleep' && outOf(k, r.vitals[k]) !== 'In usual range' ? 'low' : ''}">${VITALS[k].name} ${withUnit(k, r.vitals[k])}</span>`).join('')}</div>` : ''}
-    ${c ? `<div class="pills"><span class="pill ${c.feel <= 4 ? 'low' : ''}">Feeling ${c.feel}/10</span><span class="pill ${c.med <= 4 ? 'low' : ''}">Medication ${c.med}/10</span>${c.symptoms.map(s => `<span class="pill">${esc(s)}</span>`).join('')}</div>${c.note ? `<p>Check-in note: ${esc(c.note)}</p>` : ''}` : ''}
+  return `<article class="report"><div class="row between"><h3>Report at ${clock(r.at)}</h3>${r.reviewed ? `<span class="chip good">${icon('check')}Seen</span>` : isLowCheck(c) ? chip(['crit','alert','Low score']) : chip(['info','send','New'])}</div>
+    ${r.vitals ? `<div class="pills">${Object.keys(VITALS).map(k => `<span class="pill ${outOf(k, r.vitals[k]) === 'Good' ? 'good' : 'low'}">${VITALS[k].name} ${withUnit(k, r.vitals[k])}</span>`).join('')}</div>` : ''}
+    ${c ? `<div class="pills"><span class="pill ${c.feel <= 4 ? 'low' : 'good'}">Feeling ${c.feel}/10</span><span class="pill ${c.med <= 4 ? 'low' : 'good'}">Medicine ${c.med}/10</span>${c.symptoms.map(s => `<span class="pill">${esc(s)}</span>`).join('')}</div>${c.note ? `<p>Check-in note: ${esc(c.note)}</p>` : ''}` : ''}
     ${r.note ? `<p>Message from Sam: ${esc(r.note)}</p>` : ''}
-    ${r.reviewed ? '' : `<div><button class="btn fill small" data-act="review" data-id="${r.id}">Mark reviewed</button></div>`}</article>`;
+    ${r.reviewed ? '' : `<div><button class="btn fill small" data-act="review" data-id="${r.id}">I have seen this</button></div>`}</article>`;
 }
 function detail(id){
   const p = PEOPLE[id], d = sharedSeries(id);
@@ -579,8 +764,8 @@ function detail(id){
   return `<div><button class="btn small" data-go="doctor-patients">${icon('back')} All patients</button></div>
     <div class="head"><div class="row"><span class="avatar" style="width:56px;height:54px;font-size:17px">${p.initials}</span><div><h1>${p.name}</h1><p>${p.age} · ${p.conditions}</p></div></div>${chip(statusOf(id))}</div>
     ${doctorAlert()}
-    ${id === 'priya' ? `<div class="card clay row">${icon('alert')}<p class="grow"><strong>Medication score has been 4 or lower on most of the last 6 days.</strong> Consider reviewing the dose.</p></div>` : ''}
-    <section class="card stack"><h2>Reports from home</h2>${reports}${past.map(a => `<p class="note">${clock(a.at)}: low oxygen alert (${a.vitals.spo2}%). ${a.status === 'checkup' ? 'You asked Sam to book a checkup.' : 'Marked as seen.'}</p>`).join('')}</section>
+    ${id === 'priya' ? `<div class="card bad row">${icon('alert')}<p class="grow"><strong>Medicine score was 4 or lower on most of the last 6 days.</strong> Please check the dose.</p></div>` : ''}
+    <section class="card stack"><h2>Reports from home</h2>${reports}${past.map(a => `<p class="note">${clock(a.at)}: low oxygen alert (${a.vitals.spo2}%). ${a.status === 'checkup' ? 'You asked Sam to book a visit.' : 'Marked as seen.'}</p>`).join('')}</section>
     <div class="head"><h2>Recent trends</h2><div class="row">${rangeSeg()}<button class="btn small" data-act="table" aria-pressed="${UI.table}">${UI.table ? 'Show charts' : 'Show as table'}</button></div></div>
     ${UI.table ? dataTable(d) : `<section class="card"><h3>Check-ins</h3>${checkChart(d).replace('How you feel','How they feel')}</section>${vitalCharts(d)}`}
     <section class="card alt stack"><div class="row between"><h2>Diagnosis record</h2><span class="chip new">Preview</span></div>
@@ -610,31 +795,35 @@ function chrome(){
   const role = roleOf(UI.route);
   const dDot = newAlerts().length || unreviewed().length, pDot = S.patientNews;
   $('#top').innerHTML = `<div class="top-in"><div class="brand">${LOGO}<span>NearBeat</span></div>
-    <div class="roles" role="group" aria-label="View as"><button data-act="role" data-v="patient" aria-pressed="${role === 'patient'}">Patient${pDot && role !== 'patient' ? '<span class="dot" title="New from your doctor"></span>' : ''}</button><button data-act="role" data-v="doctor" aria-pressed="${role === 'doctor'}">Doctor${dDot && role !== 'doctor' ? '<span class="dot" title="New from a patient"></span>' : ''}</button></div>
+    <div class="roles" role="group" aria-label="View as"><button data-act="role" data-v="patient" aria-pressed="${role === 'patient'}">Patient${pDot && role !== 'patient' ? '<span class="dot" title="New from your doctor"></span>' : ''}</button><button data-act="role" data-v="easy" aria-pressed="${role === 'easy'}">Easy view</button><button data-act="role" data-v="doctor" aria-pressed="${role === 'doctor'}">Doctor${dDot && role !== 'doctor' ? '<span class="dot" title="New from a patient"></span>' : ''}</button></div>
+    <button class="iconbtn" data-act="listen" aria-label="Listen: read this screen aloud">${icon('speaker')}<span class="listen-label">Listen</span></button>
     <button class="iconbtn" data-act="menu" aria-label="Demo tools" aria-expanded="${UI.menu === 'demo'}">${icon('flask')}<span class="demo-label">Demo tools</span></button>
-    <button class="avatar" data-act="account" aria-label="Account menu" aria-expanded="${UI.menu === 'account'}">${role === 'patient' ? 'SR' : 'AO'}</button></div>
+    <button class="avatar" data-act="account" aria-label="Account menu" aria-expanded="${UI.menu === 'account'}">${role === 'doctor' ? 'AO' : 'SR'}</button></div>
     ${UI.menu === 'demo' ? `<div class="menu"><h3>Demo tools</h3><p>For presenting. These stand in for the real wearable.</p><button class="btn ${S.low ? '' : 'terra'}" data-act="low">${icon('drop')} ${S.low ? 'Return oxygen to normal' : 'Simulate low oxygen'}</button><button class="btn" data-act="reset">${UI.armed ? 'Press again to reset' : 'Reset demo'}</button></div>` : ''}
-    ${UI.menu === 'account' ? `<div class="menu"><div class="row"><span class="avatar">${role === 'patient' ? 'SR' : 'AO'}</span><div><strong>${role === 'patient' ? 'Sam Rivera' : 'Dr. Amara Okafor'}</strong><p class="note">${role === 'patient' ? 'Patient' : 'Doctor'}</p></div></div>${role === 'patient' ? `<button class="btn" data-go="patient-profile">${icon('user')} Profile and device</button>` : ''}<button class="btn" data-act="logout">Log out</button></div>` : ''}`;
+    ${UI.menu === 'account' ? `<div class="menu"><div class="row"><span class="avatar">${role !== 'doctor' ? 'SR' : 'AO'}</span><div><strong>${role !== 'doctor' ? 'Sam Rivera' : 'Dr. Amara Okafor'}</strong><p class="note">${role !== 'doctor' ? 'Patient' : 'Doctor'}</p></div></div>${role !== 'doctor' ? `<button class="btn" data-go="patient-profile">${icon('user')} Profile and device</button>` : ''}<button class="btn" data-act="logout">Log out</button></div>` : ''}`;
   const cur = personOf(UI.route) ? 'doctor-patients' : UI.route;
-  $('#side').innerHTML = NAV[role].map(n => `<button data-go="${n[0]}" ${cur === n[0] ? 'aria-current="page"' : ''}>${icon(n[2])}${n[1]}</button>`).join('') + '<p class="note">Concept demo with made-up people and readings. Not a medical device.</p>';
+  $('#side').innerHTML = NAV[role].map(n => `<button data-go="${n[0]}" ${cur === n[0] ? 'aria-current="page"' : ''}>${icon(n[2])}${n[3] || n[1]}</button>`).join('') + '<p class="note">Concept demo with made-up people and readings. Not a medical device.</p>';
   $('#tabs').innerHTML = NAV[role].filter(n => n[0] !== 'patient-profile').map(n => `<button data-go="${n[0]}" ${cur === n[0] ? 'aria-current="page"' : ''}><span>${icon(n[2])}</span>${n[1]}</button>`).join('');
 }
-const VIEWS = {'patient-home':home,'patient-check-in':checkIn,'patient-trends':trends,'patient-messages':messages,'patient-assistant':assistant,'patient-profile':profile,'doctor-patients':patients,'doctor-messages':doctorMessages,'doctor-feedback':feedback};
+const VIEWS = {'patient-home':home,'patient-check-in':checkIn,'patient-trends':trends,'patient-messages':messages,'patient-assistant':assistant,'patient-profile':profile,'doctor-patients':patients,'doctor-messages':doctorMessages,'doctor-feedback':feedback,
+  'easy-home':easyHome,'easy-health':easyHealth,'easy-feel':easyFeel,'easy-medicine':easyMedicine,'easy-saved':easySaved,'easy-send':easySend,'easy-sent':easySent,'easy-help':easyHelp};
 function loginView(){
   const doc = UI.loginRole === 'doctor';
   return `<section class="login">
     <div class="login-art"><div class="brand">${LOGO}<span>NearBeat</span></div>
-      <h1 class="tagline">Your vitals, shared with your doctor from home.</h1>
-      <div class="extra stack"><p class="row">${icon('watch')}<span>Connect your wearable and watch your readings update.</span></p><p class="row">${icon('journal')}<span>Check in each day so your doctor sees how you're really doing.</span></p><p class="row">${icon('send')}<span>Send a report in one tap, with no clinic visit.</span></p></div>
+      <h1 class="tagline">Share your <strong>health</strong> with your doctor from home.</h1>
+      <div class="extra stack"><p class="row">${icon('watch')}<span><strong>Connect your watch</strong> to see your numbers.</span></p><p class="row">${icon('journal')}<span><strong>Check in</strong> each day to say how you feel.</span></p><p class="row">${icon('send')}<span><strong>Send a report</strong> to your doctor in one tap.</span></p></div>
       <div class="pebble beating extra" aria-hidden="true" style="--beat:.83s;width:210px">${icon('heart')}<div class="big" style="font-size:62px">72</div><div>beats per minute</div></div></div>
     <form class="card login-card stack" data-form="login" novalidate>
-      <div><h2>Welcome back</h2><p class="note">Log in to see ${doc ? 'your patients' : 'your vitals'}.</p></div>
+      <div><h2>Welcome back</h2><p class="note">Log in to see ${doc ? 'your patients' : 'your health numbers'}.</p></div>
       <div class="seg" role="group" aria-label="Log in as"><button type="button" data-act="login-role" data-v="patient" aria-pressed="${!doc}">Patient</button><button type="button" data-act="login-role" data-v="doctor" aria-pressed="${doc}">Doctor</button></div>
       <label class="field">Email<input type="text" inputmode="email" id="login-email" autocomplete="username" value="${doc ? 'dr.okafor@example.com' : 'sam.rivera@example.com'}"></label>
       <label class="field">Password<input type="password" id="login-pass" autocomplete="current-password" value="demo-password"></label>
       <div><button type="button" class="link" data-act="preview" data-v="Password reset isn't active in this demo.">Forgot password?</button></div>
       <p class="error" id="login-error" role="alert" hidden></p>
       <button class="btn fill wide">Log in</button>
+      <button type="button" class="btn wide" data-act="easy-login">Open Easy view (big buttons)</button>
+      <button type="button" class="btn wide" data-act="listen">${icon('speaker')} Listen</button>
       <div class="divider">New to NearBeat?</div>
       <button type="button" class="btn wide" data-act="preview" data-v="Creating an account isn't active in this demo.">Create an account</button>
       <p class="note">Demo only. Any email and password work, and nothing is stored.</p>
@@ -643,13 +832,14 @@ function loginView(){
 function render(){
   if(UI.route === 'login'){
     charts = [];
-    document.body.classList.add('is-login');
+    document.body.classList.add('is-login'); document.body.classList.remove('is-easy');
     $('#top').innerHTML = ''; $('#side').innerHTML = ''; $('#tabs').innerHTML = '';
     $('#main').innerHTML = loginView();
     return;
   }
   document.body.classList.remove('is-login');
-  if(UI.route === 'patient-home' && S.patientNews){ S.patientNews = false; save(); }
+  document.body.classList.toggle('is-easy', roleOf(UI.route) === 'easy');
+  if((UI.route === 'patient-home' || UI.route === 'easy-home') && S.patientNews){ S.patientNews = false; save(); }
   charts = [];
   const id = personOf(UI.route);
   chrome();
@@ -660,13 +850,13 @@ function sheet(){
   const s = UI.sheet, layer = $('#layer');
   if(!s){ layer.innerHTML = ''; return; }
   let body;
-  if(s === 'sent') body = `<div class="done">${icon('check')}</div><h2 id="sheet-title" style="text-align:center">Sent to Dr. Okafor</h2><p style="text-align:center">You'll see it here when they've reviewed it.</p><button class="btn fill wide" data-act="view-doctor">See it as the doctor</button><button class="btn wide" data-act="close">Done</button>`;
+  if(s === 'sent') body = `<div class="done">${icon('check')}</div><h2 id="sheet-title" style="text-align:center">Sent to Dr. Okafor</h2><p style="text-align:center">You will see here when they have <strong>looked</strong>.</p><button class="btn fill wide" data-act="view-doctor">See it as the doctor</button><button class="btn wide" data-act="close">Done</button>`;
   else {
     const v = S.vitals, c = S.checkin, none = !S.connected && !c;
     body = `<h2 id="sheet-title">Send to Dr. Okafor</h2>
-    ${S.connected ? `<label class="tick"><input type="checkbox" id="inc-vitals" checked><span><strong>Today's vitals</strong><br>Heart ${v.hr} bpm, oxygen ${v.spo2}%, temperature ${fmt('temp', v.temp)}°F, breathing ${v.resp}, sleep ${fmt('sleep', v.sleep)} h</span></label>` : '<p class="note">Vitals aren\'t included because no wearable is connected.</p>'}
-    ${c ? `<label class="tick"><input type="checkbox" id="inc-check" checked><span><strong>Today's check-in</strong><br>Feeling ${c.feel}/10, medication ${c.med}/10</span></label>` : `<p class="note">No check-in yet today. <button class="link" data-act="goto-check">Do one first</button></p>`}
-    <label class="field">Add a message (optional)<textarea id="send-note" maxlength="300" placeholder="Anything you want your doctor to know"></textarea></label>
+    ${S.connected ? `<label class="tick"><input type="checkbox" id="inc-vitals" checked><span><strong>Today's numbers</strong><br>Heart ${v.hr} bpm, oxygen ${v.spo2}%, temperature ${fmt('temp', v.temp)}°F, breathing ${v.resp}, sleep ${fmt('sleep', v.sleep)} h</span></label>` : '<p class="note">No watch yet, so <strong>no numbers</strong> will be sent.</p>'}
+    ${c ? `<label class="tick"><input type="checkbox" id="inc-check" checked><span><strong>Today's check-in</strong><br>Feeling ${c.feel}/10, medicine ${c.med}/10</span></label>` : `<p class="note">No check-in yet today. <button class="link" data-act="goto-check">Do one first</button></p>`}
+    <label class="field">Add a note (you can skip this)<textarea id="send-note" maxlength="300" placeholder="Anything your doctor should know"></textarea></label>
     <p class="error" id="send-error" role="alert" hidden></p>
     <button class="btn terra wide" data-act="send" ${none ? 'disabled' : ''}>${icon('send')} Send report</button><button class="btn wide" data-act="close">Cancel</button>`;
   }
@@ -684,6 +874,7 @@ function show(route){
   if(route !== UI.route){
     UI.reach = ''; UI.table = false;
     if(route === 'patient-check-in') UI.draft = null;
+    UI.voice = ''; UI.easyAnswer = null; quiet();
   }
   UI.route = route; UI.menu = false; UI.armed = false; UI.sheet = null;
   sheet(); render(); window.scrollTo(0, 0);
@@ -698,11 +889,11 @@ function connect(){
   if(S.connected || UI.connecting) return;
   UI.connecting = 'Searching…'; render();
   later(() => { UI.connecting = 'Pairing…'; render(); }, 1300);
-  later(() => { UI.connecting = ''; S.connected = true; save(); render(); toast('NearBeat Band connected'); }, 2600);
+  later(() => { UI.connecting = ''; S.connected = true; save(); render(); toast('Watch connected'); }, 2600);
 }
 function toggleLow(){
   UI.menu = false;
-  if(!S.connected){ render(); toast('Connect the wearable first, from the patient Home screen.'); return; }
+  if(!S.connected){ render(); toast('Connect the watch first.'); return; }
   S.low = !S.low;
   if(S.low){
     S.vitals = {...S.vitals, hr:108, spo2:86, resp:24};
@@ -713,7 +904,23 @@ function toggleLow(){
 }
 
 const ACT = {
-  role:v => go(v.v === 'doctor' ? 'doctor-patients' : 'patient-home'),
+  role:v => go(v.v === 'doctor' ? 'doctor-patients' : v.v === 'easy' ? 'easy-home' : 'patient-home'),
+  listen:() => listen(),
+  quiet:() => quiet(),
+  'easy-login':() => { UI.authed = true; go('easy-home'); },
+  pick:v => pick(v.k, Number(v.v)),
+  voice:v => {
+    UI.voice = 'listening'; render();
+    later(() => { if(UI.voice === 'listening'){ UI.voice = 'heard'; render(); } }, 1800);
+  },
+  'voice-no':() => { UI.voice = ''; render(); },
+  'voice-yes':v => { UI.voice = ''; if(v.v === 'help'){ UI.easyAnswer = 1; render(); } else pick(v.v, 9); },
+  'easy-ask':v => { UI.easyAnswer = Number(v.v); UI.voice = ''; quiet(); render(); window.scrollTo(0, 0); },
+  'easy-again':() => { UI.easyAnswer = null; quiet(); render(); },
+  'easy-send':() => {
+    S.reports.unshift({id:Date.now(), at:Date.now(), vitals:S.connected ? {...S.vitals} : null, checkin:S.checkin ? {...S.checkin} : null, note:'', reviewed:false});
+    save(); go('easy-sent');
+  },
   menu:() => { UI.menu = UI.menu === 'demo' ? '' : 'demo'; UI.armed = false; chrome(); },
   account:() => { UI.menu = UI.menu === 'account' ? '' : 'account'; UI.armed = false; chrome(); },
   'login-role':v => { UI.loginRole = v.v; render(); },
@@ -726,7 +933,7 @@ const ACT = {
     go('patient-home'); toast('Demo reset');
   },
   connect:connect,
-  disconnect:() => { S.connected = false; S.low = false; S.vitals = {...NORMAL}; save(); render(); toast('Wearable disconnected'); },
+  disconnect:() => { S.connected = false; S.low = false; S.vitals = {...NORMAL}; save(); render(); toast('Watch disconnected'); },
   'open-send':() => { UI.sheet = 'form'; sheet(); },
   close:() => { UI.sheet = null; sheet(); render(); },
   'goto-check':() => go('patient-check-in'),
@@ -738,13 +945,13 @@ const ACT = {
     save(); UI.sheet = 'sent'; render(); sheet();
   },
   'view-doctor':() => go('doctor-patient-sam'),
-  review:v => { const r = S.reports.find(r => r.id == v.id); if(r){ r.reviewed = true; S.patientNews = true; save(); render(); toast('Marked reviewed. Sam can see this.'); } },
-  alert:v => { const a = S.alerts.find(a => a.id == v.id); if(a){ S.alerts.forEach(x => { if(x.status === 'new') x.status = v.v; }); S.patientNews = true; save(); render(); toast(v.v === 'checkup' ? 'Checkup request shown to Sam' : 'Alert marked as seen'); } },
+  review:v => { const r = S.reports.find(r => r.id == v.id); if(r){ r.reviewed = true; S.patientNews = true; save(); render(); toast('Sam can see that you looked.'); } },
+  alert:v => { const a = S.alerts.find(a => a.id == v.id); if(a){ S.alerts.forEach(x => { if(x.status === 'new') x.status = v.v; }); S.patientNews = true; save(); render(); toast(v.v === 'checkup' ? 'Sam can see your visit request' : 'Alert marked as seen'); } },
   score:(v, el) => { UI.draft[v.key] = Number(v.v); el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); $('#ck-error').hidden = true; },
   symptom:(v, el) => { const l = UI.draft.symptoms, i = l.indexOf(v.v); i < 0 ? l.push(v.v) : l.splice(i, 1); el.setAttribute('aria-pressed', i < 0); },
   'save-checkin':() => {
     const d = UI.draft;
-    if(!d.feel || !d.med){ const e = $('#ck-error'); e.textContent = 'Pick a number for both questions, then save.'; e.hidden = false; return; }
+    if(!d.feel || !d.med){ const e = $('#ck-error'); e.textContent = 'Pick one number for each question.'; e.hidden = false; return; }
     S.checkin = {id:Date.now(), feel:d.feel, med:d.med, symptoms:d.symptoms.slice(), note:d.note.trim()};
     save(); UI.draft = null; go('patient-trends'); toast('Check-in saved');
   },
@@ -755,7 +962,7 @@ const ACT = {
   ask:v => {
     if(UI.typing) return;
     const i = Number(v.v); UI.chat.push({me:true, text:ASKS[i]}); UI.typing = true; render();
-    later(() => { UI.typing = false; UI.chat.push({me:false, text:answer(i)}); if(UI.route === 'patient-assistant') render(); }, 900);
+    later(() => { UI.typing = false; UI.chat.push({me:false, html:answer(i)}); if(UI.route === 'patient-assistant') render(); }, 900);
   },
   vote:v => { UI.voted[v.v] = !UI.voted[v.v]; render(); }
 };
@@ -767,6 +974,12 @@ document.addEventListener('click', e => {
   if(t.dataset.go) go(t.dataset.go);
   else if(ACT[t.dataset.act]) ACT[t.dataset.act](t.dataset, t);
 });
+function pick(key, value){
+  if(key === 'feel'){ UI.feel = value; go('easy-medicine'); return; }
+  const old = S.checkin || {symptoms:[], note:''};
+  S.checkin = {...old, id:Date.now(), feel:UI.feel || old.feel || 6, med:value};
+  UI.feel = 0; save(); go('easy-saved');
+}
 document.addEventListener('input', e => { if(e.target.dataset.draft && UI.draft) UI.draft[e.target.dataset.draft] = e.target.value; });
 document.addEventListener('submit', e => {
   e.preventDefault();
@@ -781,14 +994,15 @@ document.addEventListener('submit', e => {
   const text = f.elements.text.value.trim();
   if(!text){ toast(kind === 'assistant' ? 'Type a question first.' : kind === 'preview-msg' ? 'Type a message first.' : 'Enter a condition name first.'); return; }
   if(kind === 'assistant'){
-    UI.chat.push({me:true, text}, {me:false, text:'This preview only answers the three suggested questions. Pick one above.'}); render();
+    UI.chat.push({me:true, text}, {me:false, text:'I can only answer the three questions above. Please pick one.'}); render();
   } else {
     f.reset();
-    toast(kind === 'preview-msg' ? "Preview only. Messages aren't sent in this demo." : kind === 'idea' ? "Preview only. Suggestions aren't sent in this demo." : "Preview only. Diagnoses aren't saved in this demo.");
+    toast(kind === 'preview-msg' ? 'Demo only. The message was not sent.' : kind === 'idea' ? 'Demo only. The idea was not sent.' : 'Demo only. The diagnosis was not saved.');
   }
 });
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
+  quiet();
   if(UI.sheet) ACT.close(); else if(UI.menu){ UI.menu = false; chrome(); }
 });
 window.addEventListener('storage', e => { if(e.key === KEY){ load(); render(); } });
