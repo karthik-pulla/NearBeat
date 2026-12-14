@@ -10,11 +10,13 @@ A concept demo of a home vitals tracker. Patients connect a (pretend) wearable, 
 - **Doctor view:** patient list with alerts, patient detail with reports and trends, messages, and a feedback page for app developers.
 - **Listen** reads the current screen aloud.
 - Green means stable or good. Red means not stable.
+- **Settings** has accessibility modes (low vision, color blind, hard to tap, easy focus, hard of hearing), text size, contrast and reading speed.
+- **Health app basics:** sharing controls, access history, download or delete your data, privacy notice, auto log out, Medical ID, emergency contact, urgent alerts and a medicine reminder.
 - Switch roles at the top. **Demo tools** can fake a low blood oxygen reading and reset the demo.
 
 ## Notes
 - Everything runs in the browser. Data stays in `localStorage` and nothing is sent anywhere.
-- The wearable connection, messaging, voice input, care companion replies and diagnosis form are previews only.
+- The wearable connection, messaging, voice input, care companion replies, diagnosis form, emergency call, support chat and Face ID are previews only.
 - All people and readings are made up. This is not a medical device.
 
 ## Files
